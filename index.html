@@ -1,0 +1,2325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>NUMISMA — 100-Coin Conservation, Forensics & Auction Ledger</title>
+  <style>
+    :root {
+      --bg-obsidian: #080a0e;
+      --bg-panel: #10141c;
+      --bg-elevated: #171d28;
+      --bg-input: #0c1017;
+      --border-subtle: #232c3d;
+      --border-strong: #33415c;
+      --text-primary: #e2e8f0;
+      --text-silver: #a8b5c8;
+      --text-muted: #64748b;
+      --accent-cyan: #06b6d4;
+      --accent-cyan-dim: rgba(6, 182, 212, 0.14);
+      --accent-emerald: #10b981;
+      --accent-emerald-dim: rgba(16, 185, 129, 0.14);
+      --accent-purple: #a855f7;
+      --accent-purple-dim: rgba(168, 85, 247, 0.16);
+      --accent-amber: #eab308;
+      --accent-amber-dim: rgba(234, 179, 8, 0.14);
+      --accent-bronze: #d97706;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--bg-obsidian);
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    /* Top Header */
+    .top-header {
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 8px var(--accent-cyan);
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .treasury-pill {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 4px 9px;
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    .treasury-label {
+      font-size: 9px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      display: block;
+    }
+
+    .treasury-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cycle-btn {
+      background: var(--accent-cyan-dim);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .god-btn {
+      background: var(--accent-purple-dim);
+      border: 1px solid var(--accent-purple);
+      color: #d8b4fe;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .god-btn.active {
+      background: var(--accent-purple);
+      color: #080a0e;
+    }
+
+    /* Spot & Telemetry Ticker */
+    .ticker-bar {
+      flex-shrink: 0;
+      background: #0b0e14;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-silver);
+      white-space: nowrap;
+    }
+
+    .ticker-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .spot-item span {
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .spot-up { color: var(--accent-emerald); }
+    .spot-down { color: var(--accent-bronze); }
+
+    /* Log Banner */
+    .log-banner {
+      flex-shrink: 0;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 6px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .log-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Main Scrollable Viewport */
+    .main-viewport {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px;
+      padding-bottom: 28px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-subtle);
+      padding: 8px 8px calc(12px + env(safe-area-inset-bottom)) 8px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      position: relative;
+    }
+
+    .nav-btn.active {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--accent-cyan);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 4px;
+      right: 7px;
+      background: var(--accent-emerald);
+      color: #080a0e;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    /* Layout Helpers */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .sub-tab {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-silver);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .sub-tab.active {
+      background: var(--accent-cyan-dim);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 820px) {
+      .grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .bench-split {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 14px;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card.highlight {
+      border-color: var(--accent-cyan);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .card-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-silver);
+      margin-top: 2px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0;
+    }
+
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-silver);
+    }
+
+    .pill-cyan { background: var(--accent-cyan-dim); border-color: rgba(6,182,212,0.4); color: var(--accent-cyan); }
+    .pill-emerald { background: var(--accent-emerald-dim); border-color: rgba(16,185,129,0.4); color: var(--accent-emerald); }
+    .pill-amber { background: var(--accent-amber-dim); border-color: rgba(234,179,8,0.4); color: var(--accent-amber); }
+    .pill-purple { background: var(--accent-purple-dim); border-color: rgba(168,85,247,0.4); color: #d8b4fe; }
+    .pill-bronze { background: rgba(217,119,6,0.16); border-color: rgba(217,119,6,0.45); color: #fbbf24; }
+
+    /* Buttons */
+    .btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-cyan-dim);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .btn-emerald {
+      background: var(--accent-emerald-dim);
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+
+    .btn-amber {
+      background: var(--accent-amber-dim);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    .btn-purple {
+      background: var(--accent-purple-dim);
+      border-color: var(--accent-purple);
+      color: #d8b4fe;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 11px;
+      min-height: 30px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Progress Bars */
+    .progress-wrap {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-cyan);
+      transition: width 0.2s ease;
+    }
+
+    .progress-fill.emerald { background: var(--accent-emerald); }
+    .progress-fill.amber { background: var(--accent-amber); }
+
+    /* Telemetry Table */
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      margin: 8px 0;
+    }
+
+    .spec-table td {
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .spec-table td:first-child {
+      color: var(--text-muted);
+      width: 42%;
+    }
+
+    .spec-table td:last-child {
+      color: var(--text-primary);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tray List Items */
+    .tray-item {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tray-item.selected {
+      border-color: var(--accent-cyan);
+      background: #131b26;
+    }
+
+    /* Inputs & Selects (16px prevents iOS Safari zoom) */
+    select, input[type="text"], input[type="number"], textarea {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      width: 100%;
+    }
+
+    /* God Mode Slide-Out Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 90;
+      display: none;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .god-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(92vw, 410px);
+      background: #0d1017;
+      border-left: 1px solid var(--accent-purple);
+      z-index: 100;
+      transform: translateX(100%);
+      transition: transform 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .god-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #13111c;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+    }
+
+    .god-group {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 11px;
+      margin-bottom: 12px;
+    }
+
+    .god-group-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #d8b4fe;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 13px;
+    }
+
+    .xray-box {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: var(--accent-purple-dim);
+      border: 1px dashed var(--accent-purple);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #e9d5ff;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      border: 1px dashed var(--border-subtle);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-header">
+    <div class="brand-block">
+      <div class="brand-title">
+        <span class="brand-dot"></span>
+        <span>NUMISMA</span>
+      </div>
+      <div class="brand-sub" id="rankSubtitle">Cycle 1 • Apprentice Numismatist</div>
+    </div>
+    <div class="header-controls">
+      <div class="treasury-pill">
+        <span class="treasury-label">Treasury</span>
+        <span class="treasury-val" id="cashDisplay">$1,250.00</span>
+      </div>
+      <button type="button" class="cycle-btn" data-action="advance-cycle">+1 DAY</button>
+      <button type="button" class="god-btn" id="godHeaderBtn" data-action="toggle-god">GOD MODE</button>
+    </div>
+  </header>
+
+  <div class="ticker-bar">
+    <div class="ticker-group" id="spotTicker"></div>
+    <div class="ticker-group">
+      <span id="codexTicker">CODEX: 0/100</span>
+      <span id="tpgTicker">TPG: 0</span>
+    </div>
+  </div>
+
+  <div class="log-banner">
+    <span class="log-text" id="logBannerText">Bench initialized. Source uncleaned hoards or clearance lots to begin.</span>
+    <span style="color:var(--text-muted);flex-shrink:0;" id="saveStatus">READY</span>
+  </div>
+
+  <main class="main-viewport" id="mainViewport"></main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-action="switch-tab" data-tab="sourcing">
+      <span>SOURCE</span>
+      <span style="font-size:9px;opacity:0.7;">HOARDS/BIN</span>
+    </button>
+    <button type="button" class="nav-btn" data-action="switch-tab" data-tab="bench">
+      <span>BENCH</span>
+      <span style="font-size:9px;opacity:0.7;">CLEAN/LAB</span>
+      <span class="nav-badge" id="trayBadge">0</span>
+    </button>
+    <button type="button" class="nav-btn" data-action="switch-tab" data-tab="auctions">
+      <span>AUCTION</span>
+      <span style="font-size:9px;opacity:0.7;">SELL/SNIPE</span>
+      <span class="nav-badge" id="auctionBadge" style="display:none;">0</span>
+    </button>
+    <button type="button" class="nav-btn" data-action="switch-tab" data-tab="codex">
+      <span>CODEX</span>
+      <span style="font-size:9px;opacity:0.7;">100 TYPES</span>
+    </button>
+    <button type="button" class="nav-btn" data-action="switch-tab" data-tab="manual">
+      <span>MANUAL</span>
+      <span style="font-size:9px;opacity:0.7;">GUIDE/SAVE</span>
+    </button>
+  </nav>
+</div>
+
+<div class="drawer-backdrop" id="drawerBackdrop" data-action="toggle-god"></div>
+<aside class="god-drawer" id="godDrawer">
+  <div class="drawer-header">
+    <div>
+      <div style="font-family:var(--font-mono);font-weight:800;color:#d8b4fe;letter-spacing:0.08em;">GOD MODE // DEV SUITE</div>
+      <div style="font-size:11px;color:var(--text-muted);">Live State & Forensics Overrides</div>
+    </div>
+    <button type="button" class="btn btn-sm" data-action="toggle-god">CLOSE</button>
+  </div>
+  <div class="drawer-body">
+    <div class="god-group">
+      <div class="god-group-title">Forensics & Bench Overrides</div>
+      <div class="toggle-row">
+        <span>X-Ray Crust & Hoard Vision</span>
+        <input type="checkbox" id="godXrayToggle" style="width:20px;height:20px;" data-change="god-xray" />
+      </div>
+      <div class="toggle-row">
+        <span>Steady Hands (0% Needle Slip)</span>
+        <input type="checkbox" id="godSteadyToggle" style="width:20px;height:20px;" data-change="god-steady" />
+      </div>
+      <div class="btn-grid">
+        <button type="button" class="btn btn-purple btn-sm" data-action="god-clean-selected">Instant Clean Selected</button>
+        <button type="button" class="btn btn-purple btn-sm" data-action="god-slab-all">Instant Slab TPG Queue</button>
+      </div>
+    </div>
+
+    <div class="god-group">
+      <div class="god-group-title">Custom Coin Spawner (100 Types)</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <select id="godCoinTypeSelect"></select>
+        <select id="godErrorSelect"></select>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <select id="godGradeSelect">
+            <option value="70">MS-70 (Gem)</option>
+            <option value="65">MS-65 (Choice)</option>
+            <option value="55">AU-55 (About Unc)</option>
+            <option value="40">EF-40 (Ext Fine)</option>
+            <option value="20">VF-20 (Very Fine)</option>
+            <option value="8">VG-8 (Very Good)</option>
+          </select>
+          <select id="godCrustSelect">
+            <option value="0">0% Crust (Clean)</option>
+            <option value="45">45% Light Crust</option>
+            <option value="95">95% Heavy Crust</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-purple btn-block" data-action="god-spawn-coin">Spawn Coin Into Tray</button>
+      </div>
+    </div>
+
+    <div class="god-group">
+      <div class="god-group-title">Instant Parcel Spawners</div>
+      <div class="btn-grid">
+        <button type="button" class="btn btn-purple btn-sm" data-action="god-spawn-hoard" data-era="Roman">+8 Roman Hoard</button>
+        <button type="button" class="btn btn-purple btn-sm" data-action="god-spawn-hoard" data-era="Shipwreck">+8 Shipwreck Lot</button>
+        <button type="button" class="btn btn-purple btn-sm" data-action="god-spawn-hoard" data-era="US Classic">+8 US Classics</button>
+        <button type="button" class="btn btn-purple btn-sm" data-action="god-spawn-mystery">+1 Mystery Parcel</button>
+      </div>
+    </div>
+
+    <div class="god-group">
+      <div class="god-group-title">Treasury & Market Manipulation</div>
+      <div class="btn-grid">
+        <button type="button" class="btn btn-emerald btn-sm" data-action="god-add-cash" data-amt="5000">+$5,000</button>
+        <button type="button" class="btn btn-emerald btn-sm" data-action="god-add-cash" data-amt="100000">+$100k</button>
+        <button type="button" class="btn btn-emerald btn-sm" data-action="god-add-cash" data-amt="2500000">+$2.50M</button>
+        <button type="button" class="btn btn-purple btn-sm" data-action="god-buyout-consign">Buyout Consignments</button>
+        <button type="button" class="btn btn-amber btn-sm" data-action="god-spot" data-mult="1.45">Spike Bullion +45%</button>
+        <button type="button" class="btn btn-sm" data-action="god-spot" data-mult="0.65">Crash Bullion -35%</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================================
+     SAFE STORAGE LAYER (Prevents SecurityError in Sandboxed Previews)
+     ========================================================================= */
+  const SAVE_KEY = 'numisma_ledger_100_v1';
+  const memStore = {};
+  const safeStorage = {
+    get: function (k) {
+      try {
+        return window.localStorage.getItem(k);
+      } catch (e) {
+        return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null;
+      }
+    },
+    set: function (k, v) {
+      memStore[k] = v;
+      try {
+        window.localStorage.setItem(k, v);
+      } catch (e) {
+        // Fallback already stored in memStore
+      }
+    },
+    remove: function (k) {
+      delete memStore[k];
+      try {
+        window.localStorage.removeItem(k);
+      } catch (e) {
+        // Fallback already cleared
+      }
+    }
+  };
+
+  /* =========================================================================
+     100-COIN MASTER CATALOG (20 Roman + 16 Greek + 16 Shipwreck + 16 Medieval
+     + 18 US Classic + 14 World Bullion = 100 Coins)
+     ========================================================================= */
+  const COIN_CATALOG = [
+    // --- ROMAN EMPIRE & REPUBLIC (20) ---
+    { id: 'rom_01', era: 'Roman', name: 'Julius Caesar Elephant Denarius', ruler: 'Julius Caesar (49 BC)', mint: 'Military Mint', metal: 'Ag', purity: 0.96, weight: 3.85, diam: 18.2, baseVal: 720, rarity: 3, set: 'twelve_caesars' },
+    { id: 'rom_02', era: 'Roman', name: 'Brutus Eid Mar Silver Denarius', ruler: 'Marcus Junius Brutus (42 BC)', mint: 'Northern Greece', metal: 'Ag', purity: 0.95, weight: 3.72, diam: 18.5, baseVal: 18500, rarity: 5, set: 'twelve_caesars' },
+    { id: 'rom_03', era: 'Roman', name: 'Mark Antony Legionary Denarius', ruler: 'Mark Antony (32 BC)', mint: 'Patrae', metal: 'Ag', purity: 0.88, weight: 3.45, diam: 17.8, baseVal: 320, rarity: 2, set: null },
+    { id: 'rom_04', era: 'Roman', name: 'Augustus Lugdunum Gold Aureus', ruler: 'Augustus (2 BC–4 AD)', mint: 'Lugdunum', metal: 'Au', purity: 0.99, weight: 7.95, diam: 19.8, baseVal: 4600, rarity: 4, set: 'twelve_caesars' },
+    { id: 'rom_05', era: 'Roman', name: 'Tiberius Tribute Penny Denarius', ruler: 'Tiberius (14–37 AD)', mint: 'Lugdunum', metal: 'Ag', purity: 0.97, weight: 3.75, diam: 18.6, baseVal: 580, rarity: 3, set: 'twelve_caesars' },
+    { id: 'rom_06', era: 'Roman', name: 'Caligula & Agrippina Denarius', ruler: 'Caligula (37–41 AD)', mint: 'Lugdunum', metal: 'Ag', purity: 0.96, weight: 3.68, diam: 18.4, baseVal: 2400, rarity: 4, set: 'twelve_caesars' },
+    { id: 'rom_07', era: 'Roman', name: 'Claudius Triumphal Arch Aureus', ruler: 'Claudius (46 AD)', mint: 'Rome', metal: 'Au', purity: 0.99, weight: 7.78, diam: 19.4, baseVal: 5900, rarity: 4, set: 'twelve_caesars' },
+    { id: 'rom_08', era: 'Roman', name: 'Nero Ostia Harbor Sestertius', ruler: 'Nero (64 AD)', mint: 'Rome', metal: 'Cu', purity: 0.85, weight: 26.50, diam: 34.0, baseVal: 1550, rarity: 4, set: 'twelve_caesars' },
+    { id: 'rom_09', era: 'Roman', name: 'Galba Hispania Clunia Denarius', ruler: 'Galba (68 AD)', mint: 'Tarraco', metal: 'Ag', purity: 0.91, weight: 3.38, diam: 18.0, baseVal: 690, rarity: 3, set: null },
+    { id: 'rom_10', era: 'Roman', name: 'Otho Securitas Populi Denarius', ruler: 'Otho (69 AD)', mint: 'Rome', metal: 'Ag', purity: 0.91, weight: 3.32, diam: 17.9, baseVal: 1150, rarity: 4, set: null },
+    { id: 'rom_11', era: 'Roman', name: 'Vitellius Tripod Silver Denarius', ruler: 'Vitellius (69 AD)', mint: 'Rome', metal: 'Ag', purity: 0.90, weight: 3.30, diam: 18.1, baseVal: 540, rarity: 3, set: null },
+    { id: 'rom_12', era: 'Roman', name: 'Vespasian Judaea Capta Denarius', ruler: 'Vespasian (69 AD)', mint: 'Rome', metal: 'Ag', purity: 0.92, weight: 3.40, diam: 18.0, baseVal: 460, rarity: 3, set: 'twelve_caesars' },
+    { id: 'rom_13', era: 'Roman', name: 'Titus Colosseum Dedication Sestertius', ruler: 'Titus (80 AD)', mint: 'Rome', metal: 'Cu', purity: 0.86, weight: 25.90, diam: 33.5, baseVal: 3900, rarity: 5, set: null },
+    { id: 'rom_14', era: 'Roman', name: 'Domitian Minerva Silver Denarius', ruler: 'Domitian (92 AD)', mint: 'Rome', metal: 'Ag', purity: 0.93, weight: 3.42, diam: 18.5, baseVal: 210, rarity: 2, set: null },
+    { id: 'rom_15', era: 'Roman', name: 'Trajan Dacian Column Denarius', ruler: 'Trajan (107 AD)', mint: 'Rome', metal: 'Ag', purity: 0.90, weight: 3.35, diam: 18.8, baseVal: 225, rarity: 2, set: null },
+    { id: 'rom_16', era: 'Roman', name: 'Hadrian Travel Series Nilus Sestertius', ruler: 'Hadrian (134 AD)', mint: 'Rome', metal: 'Cu', purity: 0.87, weight: 26.20, diam: 32.8, baseVal: 490, rarity: 3, set: null },
+    { id: 'rom_17', era: 'Roman', name: 'Antoninus Pius Faustina Aureus', ruler: 'Antoninus Pius (145 AD)', mint: 'Rome', metal: 'Au', purity: 0.99, weight: 7.25, diam: 19.6, baseVal: 3400, rarity: 4, set: null },
+    { id: 'rom_18', era: 'Roman', name: 'Marcus Aurelius Equestrian Sestertius', ruler: 'Marcus Aurelius (173 AD)', mint: 'Rome', metal: 'Cu', purity: 0.88, weight: 25.80, diam: 32.1, baseVal: 380, rarity: 2, set: null },
+    { id: 'rom_19', era: 'Roman', name: 'Septimius Severus Arch Denarius', ruler: 'Septimius Severus (206 AD)', mint: 'Rome', metal: 'Ag', purity: 0.58, weight: 3.15, diam: 18.9, baseVal: 165, rarity: 1, set: null },
+    { id: 'rom_20', era: 'Roman', name: 'Constantine I Sol Invictus Follis', ruler: 'Constantine I (313 AD)', mint: 'Treveri', metal: 'Cu', purity: 0.94, weight: 3.20, diam: 20.4, baseVal: 65, rarity: 1, set: null },
+
+    // --- ANCIENT GREEK & HELLENISTIC (16) ---
+    { id: 'grk_01', era: 'Greek', name: 'Athenian Classical Owl Tetradrachm', ruler: 'Athens (449–404 BC)', mint: 'Athens', metal: 'Ag', purity: 0.98, weight: 17.20, diam: 24.0, baseVal: 1180, rarity: 3, set: 'hellenic_masters' },
+    { id: 'grk_02', era: 'Greek', name: 'Alexander III Lifetime Tetradrachm', ruler: 'Alexander the Great (325 BC)', mint: 'Amphipolis', metal: 'Ag', purity: 0.97, weight: 17.15, diam: 26.2, baseVal: 820, rarity: 3, set: 'hellenic_masters' },
+    { id: 'grk_03', era: 'Greek', name: 'Lydian Kroisos Heavy Gold Stater', ruler: 'King Croesus (560 BC)', mint: 'Sardis', metal: 'Au', purity: 0.99, weight: 8.05, diam: 16.0, baseVal: 6800, rarity: 5, set: 'hellenic_masters' },
+    { id: 'grk_04', era: 'Greek', name: 'Corinthian Pegasus Silver Stater', ruler: 'Corinth (345 BC)', mint: 'Corinth', metal: 'Ag', purity: 0.96, weight: 8.55, diam: 21.1, baseVal: 490, rarity: 2, set: 'hellenic_masters' },
+    { id: 'grk_05', era: 'Greek', name: 'Syracuse Arethusa Decadrachm', ruler: 'Dionysius I (400 BC)', mint: 'Syracuse', metal: 'Ag', purity: 0.98, weight: 43.20, diam: 35.4, baseVal: 13500, rarity: 5, set: 'hellenic_masters' },
+    { id: 'grk_06', era: 'Greek', name: 'Rhodes Facing Helios Didrachm', ruler: 'Rhodes (304 BC)', mint: 'Rhodes', metal: 'Ag', purity: 0.96, weight: 6.72, diam: 20.2, baseVal: 540, rarity: 3, set: null },
+    { id: 'grk_07', era: 'Greek', name: 'Ephesus Bee & Stag Tetradrachm', ruler: 'Ionia (350 BC)', mint: 'Ephesus', metal: 'Ag', purity: 0.96, weight: 15.10, diam: 23.5, baseVal: 670, rarity: 3, set: null },
+    { id: 'grk_08', era: 'Greek', name: 'Thasos Dionysos Silver Tetradrachm', ruler: 'Thasos (148 BC)', mint: 'Thasos', metal: 'Ag', purity: 0.95, weight: 16.80, diam: 31.0, baseVal: 390, rarity: 2, set: null },
+    { id: 'grk_09', era: 'Greek', name: 'Bactria Eucratides I Heroic Tetradrachm', ruler: 'Eucratides I (170 BC)', mint: 'Balkh', metal: 'Ag', purity: 0.97, weight: 16.95, diam: 33.2, baseVal: 1950, rarity: 4, set: null },
+    { id: 'grk_10', era: 'Greek', name: 'Seleucus I Anchor & Horse Tetradrachm', ruler: 'Seleucus I Nicator (300 BC)', mint: 'Seleucia', metal: 'Ag', purity: 0.96, weight: 17.05, diam: 26.8, baseVal: 760, rarity: 3, set: null },
+    { id: 'grk_11', era: 'Greek', name: 'Ptolemy I Soter Elephant Headdress Tet', ruler: 'Ptolemy I (310 BC)', mint: 'Alexandria', metal: 'Ag', purity: 0.97, weight: 15.70, diam: 27.4, baseVal: 940, rarity: 3, set: null },
+    { id: 'grk_12', era: 'Greek', name: 'Lysimachus Deified Alexander Stater', ruler: 'Lysimachus (297 BC)', mint: 'Lampsacus', metal: 'Au', purity: 0.98, weight: 8.52, diam: 19.2, baseVal: 3850, rarity: 4, set: null },
+    { id: 'grk_13', era: 'Greek', name: 'Metapontum Barley Ear Silver Nomos', ruler: 'Lucania (330 BC)', mint: 'Metapontum', metal: 'Ag', purity: 0.96, weight: 7.88, diam: 21.0, baseVal: 430, rarity: 2, set: null },
+    { id: 'grk_14', era: 'Greek', name: 'Tarentum Boy on Dolphin Didrachm', ruler: 'Calabria (280 BC)', mint: 'Tarentum', metal: 'Ag', purity: 0.95, weight: 6.50, diam: 20.5, baseVal: 340, rarity: 2, set: null },
+    { id: 'grk_15', era: 'Greek', name: 'Aegina Archaic Sea Turtle Stater', ruler: 'Aegina (480 BC)', mint: 'Aegina', metal: 'Ag', purity: 0.97, weight: 12.25, diam: 20.0, baseVal: 890, rarity: 3, set: null },
+    { id: 'grk_16', era: 'Greek', name: 'Pergamon Serpent Cistophorus', ruler: 'Attalid Kingdom (166 BC)', mint: 'Pergamon', metal: 'Ag', purity: 0.94, weight: 12.60, diam: 27.5, baseVal: 280, rarity: 2, set: null },
+
+    // --- SHIPWRECK & TREASURE FLEET (16) ---
+    { id: 'shp_01', era: 'Shipwreck', name: '1715 Fleet 8 Escudos Gold Doubloon', ruler: 'Philip V (1714)', mint: 'Mexico City', metal: 'Au', purity: 0.917, weight: 27.00, diam: 36.8, baseVal: 8600, rarity: 5, set: 'treasure_fleet' },
+    { id: 'shp_02', era: 'Shipwreck', name: 'Potosi 8 Reales Piece of Eight Cob', ruler: 'Philip IV (1652)', mint: 'Potosi', metal: 'Ag', purity: 0.93, weight: 27.40, diam: 38.5, baseVal: 640, rarity: 3, set: 'treasure_fleet' },
+    { id: 'shp_03', era: 'Shipwreck', name: '1622 Atocha 4 Reales Silver Cob', ruler: 'Philip III (1621)', mint: 'Potosi', metal: 'Ag', purity: 0.93, weight: 13.70, diam: 31.0, baseVal: 980, rarity: 4, set: 'treasure_fleet' },
+    { id: 'shp_04', era: 'Shipwreck', name: 'Milled Pillar Dollar 8 Reales (1754)', ruler: 'Ferdinand VI (1754)', mint: 'Mexico City', metal: 'Ag', purity: 0.917, weight: 27.07, diam: 38.0, baseVal: 560, rarity: 2, set: 'treasure_fleet' },
+    { id: 'shp_05', era: 'Shipwreck', name: 'Lima Star of Lima 2 Escudos Gold Cob', ruler: 'Charles II (1698)', mint: 'Lima', metal: 'Au', purity: 0.917, weight: 6.75, diam: 22.0, baseVal: 2750, rarity: 4, set: 'treasure_fleet' },
+    { id: 'shp_06', era: 'Shipwreck', name: '1733 Fleet Half Escudo Gold Cob', ruler: 'Philip V (1732)', mint: 'Mexico City', metal: 'Au', purity: 0.917, weight: 1.69, diam: 14.5, baseVal: 1120, rarity: 3, set: null },
+    { id: 'shp_07', era: 'Shipwreck', name: 'Vliegenthart 1734 Dutch Silver Ducaton', ruler: 'Zeeland VOC (1734)', mint: 'Middelburg', metal: 'Ag', purity: 0.941, weight: 32.50, diam: 42.0, baseVal: 680, rarity: 3, set: null },
+    { id: 'shp_08', era: 'Shipwreck', name: 'Batavia 1628 Dutch Lion Daalder', ruler: 'West Friesland (1628)', mint: 'Hoorn', metal: 'Ag', purity: 0.75, weight: 27.68, diam: 41.2, baseVal: 790, rarity: 3, set: null },
+    { id: 'shp_09', era: 'Shipwreck', name: 'Concepcion 1641 8 Reales Silver Cob', ruler: 'Philip IV (1640)', mint: 'Mexico City', metal: 'Ag', purity: 0.93, weight: 27.20, diam: 37.5, baseVal: 710, rarity: 3, set: null },
+    { id: 'shp_10', era: 'Shipwreck', name: 'SS Central America 1857-S $20 Gold', ruler: 'James B. Longacre (1857)', mint: 'San Francisco', metal: 'Au', purity: 0.90, weight: 33.44, diam: 34.0, baseVal: 9400, rarity: 5, set: null },
+    { id: 'shp_11', era: 'Shipwreck', name: 'SS Republic 1861-O Seated Half Dollar', ruler: 'Confederate / US (1861)', mint: 'New Orleans', metal: 'Ag', purity: 0.90, weight: 12.44, diam: 30.6, baseVal: 890, rarity: 3, set: null },
+    { id: 'shp_12', era: 'Shipwreck', name: '1784 El Cazador 2 Reales Pistareen', ruler: 'Charles III (1783)', mint: 'Mexico City', metal: 'Ag', purity: 0.903, weight: 6.77, diam: 27.0, baseVal: 185, rarity: 1, set: null },
+    { id: 'shp_13', era: 'Shipwreck', name: 'Sao Jose 1622 Portuguese 4 Cruzados', ruler: 'Philip II of Portugal', mint: 'Lisbon', metal: 'Au', purity: 0.917, weight: 12.20, diam: 29.0, baseVal: 3200, rarity: 4, set: null },
+    { id: 'shp_14', era: 'Shipwreck', name: 'Whydah Gally Cut 2 Reales Pirate Cob', ruler: 'Bellamy Wreck (1717)', mint: 'Potosi', metal: 'Ag', purity: 0.93, weight: 6.65, diam: 23.0, baseVal: 1450, rarity: 4, set: null },
+    { id: 'shp_15', era: 'Shipwreck', name: 'Admiral Gardner 1808 East India Cash', ruler: 'East India Co. (1808)', mint: 'Soho Mint', metal: 'Cu', purity: 0.99, weight: 9.33, diam: 26.0, baseVal: 95, rarity: 1, set: null },
+    { id: 'shp_16', era: 'Shipwreck', name: 'SS Gairsoppa 1918 Calcutta Rupee', ruler: 'George V (1918)', mint: 'Calcutta', metal: 'Ag', purity: 0.917, weight: 11.66, diam: 30.8, baseVal: 210, rarity: 2, set: null },
+
+    // --- MEDIEVAL & BYZANTINE (16) ---
+    { id: 'med_01', era: 'Medieval', name: 'Edward I Long Cross Silver Penny', ruler: 'Edward I (1279)', mint: 'London', metal: 'Ag', purity: 0.925, weight: 1.44, diam: 18.5, baseVal: 135, rarity: 1, set: 'medieval_crown' },
+    { id: 'med_02', era: 'Medieval', name: 'Venetian Gold Ducat (Zecchino)', ruler: 'Doge Andrea Dandolo (1343)', mint: 'Venice', metal: 'Au', purity: 0.994, weight: 3.54, diam: 20.8, baseVal: 1150, rarity: 3, set: 'medieval_crown' },
+    { id: 'med_03', era: 'Medieval', name: 'Charlemagne Karolus Monogram Denier', ruler: 'Charlemagne (793 AD)', mint: 'Melle', metal: 'Ag', purity: 0.95, weight: 1.70, diam: 20.1, baseVal: 1420, rarity: 4, set: 'medieval_crown' },
+    { id: 'med_04', era: 'Medieval', name: 'Henry VIII Profile Silver Groat', ruler: 'Henry VIII (1526)', mint: 'Tower Mint', metal: 'Ag', purity: 0.925, weight: 2.65, diam: 24.2, baseVal: 420, rarity: 2, set: 'medieval_crown' },
+    { id: 'med_05', era: 'Medieval', name: 'Justinian I Facing Gold Solidus', ruler: 'Justinian I (538 AD)', mint: 'Constantinople', metal: 'Au', purity: 0.98, weight: 4.45, diam: 21.0, baseVal: 1310, rarity: 3, set: 'medieval_crown' },
+    { id: 'med_06', era: 'Medieval', name: 'Alfred the Great Londonia Monogram Penny', ruler: 'Alfred the Great (886 AD)', mint: 'London', metal: 'Ag', purity: 0.93, weight: 1.55, diam: 19.5, baseVal: 3600, rarity: 5, set: null },
+    { id: 'med_07', era: 'Medieval', name: 'William the Conqueror PAXS Penny', ruler: 'William I (1083)', mint: 'Winchester', metal: 'Ag', purity: 0.925, weight: 1.38, diam: 19.2, baseVal: 980, rarity: 3, set: null },
+    { id: 'med_08', era: 'Medieval', name: 'Richard the Lionheart Poitou Denier', ruler: 'Richard I (1189)', mint: 'Poitiers', metal: 'Ag', purity: 0.45, weight: 1.05, diam: 17.5, baseVal: 260, rarity: 2, set: null },
+    { id: 'med_09', era: 'Medieval', name: 'Florentine Republic Gold Fiorino', ruler: 'Florence (1320)', mint: 'Florence', metal: 'Au', purity: 0.995, weight: 3.53, diam: 20.0, baseVal: 1480, rarity: 3, set: null },
+    { id: 'med_10', era: 'Medieval', name: 'Charles VI French Gold Ecu d Or', ruler: 'Charles VI (1385)', mint: 'Paris', metal: 'Au', purity: 0.99, weight: 3.95, diam: 27.5, baseVal: 1350, rarity: 3, set: null },
+    { id: 'med_11', era: 'Medieval', name: 'Robert III Scottish Gold Lion Noble', ruler: 'Robert III (1390)', mint: 'Edinburgh', metal: 'Au', purity: 0.98, weight: 3.80, diam: 24.0, baseVal: 2950, rarity: 4, set: null },
+    { id: 'med_12', era: 'Medieval', name: 'Crusader Kingdom of Jerusalem Bezant', ruler: 'Baldwin III (1150)', mint: 'Acre', metal: 'Au', purity: 0.80, weight: 3.75, diam: 22.0, baseVal: 1100, rarity: 3, set: null },
+    { id: 'med_13', era: 'Medieval', name: 'Kievan Rus Vladimir Srebrenik', ruler: 'Vladimir the Great (1005)', mint: 'Kiev', metal: 'Ag', purity: 0.88, weight: 2.95, diam: 25.0, baseVal: 4200, rarity: 5, set: null },
+    { id: 'med_14', era: 'Medieval', name: 'Byzantine Cup-Shaped Gold Histamenon', ruler: 'Michael VII (1071)', mint: 'Constantinople', metal: 'Au', purity: 0.72, weight: 4.38, diam: 29.5, baseVal: 790, rarity: 2, set: null },
+    { id: 'med_15', era: 'Medieval', name: 'Alfonso XI Castilian Gold Dobla', ruler: 'Alfonso XI (1330)', mint: 'Seville', metal: 'Au', purity: 0.98, weight: 4.55, diam: 26.8, baseVal: 1850, rarity: 4, set: null },
+    { id: 'med_16', era: 'Medieval', name: 'Wenceslaus II Prague Silver Groschen', ruler: 'Wenceslaus II (1300)', mint: 'Kutna Hora', metal: 'Ag', purity: 0.93, weight: 3.70, diam: 28.0, baseVal: 190, rarity: 1, set: null },
+
+    // --- CLASSIC AMERICAN NUMISMATICS (18) ---
+    { id: 'usa_01', era: 'US Classic', name: '1889-CC Morgan Silver Dollar', ruler: 'George T. Morgan (1889)', mint: 'Carson City', metal: 'Ag', purity: 0.90, weight: 26.73, diam: 38.1, baseVal: 3200, rarity: 4, set: 'american_icons' },
+    { id: 'usa_02', era: 'US Classic', name: '1909-S VDB Lincoln Wheat Cent', ruler: 'Victor D. Brenner (1909)', mint: 'San Francisco', metal: 'Cu', purity: 0.95, weight: 3.11, diam: 19.0, baseVal: 1400, rarity: 4, set: 'american_icons' },
+    { id: 'usa_03', era: 'US Classic', name: '1916-D Winged Liberty Mercury Dime', ruler: 'Adolph Weinman (1916)', mint: 'Denver', metal: 'Ag', purity: 0.90, weight: 2.50, diam: 17.9, baseVal: 1900, rarity: 4, set: 'american_icons' },
+    { id: 'usa_04', era: 'US Classic', name: '1877-CC Trade Silver Dollar', ruler: 'William Barber (1877)', mint: 'Carson City', metal: 'Ag', purity: 0.90, weight: 27.22, diam: 38.1, baseVal: 920, rarity: 3, set: 'american_icons' },
+    { id: 'usa_05', era: 'US Classic', name: '1907 High Relief Saint-Gaudens $20', ruler: 'Augustus Saint-Gaudens', mint: 'Philadelphia', metal: 'Au', purity: 0.90, weight: 33.44, diam: 34.0, baseVal: 15200, rarity: 5, set: 'american_icons' },
+    { id: 'usa_06', era: 'US Classic', name: '1794 Flowing Hair Silver Dollar', ruler: 'Robert Scot (1794)', mint: 'Philadelphia', metal: 'Ag', purity: 0.892, weight: 26.96, diam: 39.5, baseVal: 29500, rarity: 5, set: 'american_icons' },
+    { id: 'usa_07', era: 'US Classic', name: '1856 Flying Eagle Pattern Cent', ruler: 'James B. Longacre (1856)', mint: 'Philadelphia', metal: 'Cu', purity: 0.88, weight: 4.67, diam: 19.0, baseVal: 7400, rarity: 5, set: null },
+    { id: 'usa_08', era: 'US Classic', name: '1877 Indian Head Key Date Cent', ruler: 'James B. Longacre (1877)', mint: 'Philadelphia', metal: 'Cu', purity: 0.95, weight: 3.11, diam: 19.0, baseVal: 1250, rarity: 4, set: null },
+    { id: 'usa_09', era: 'US Classic', name: '1913 Liberty Head Nickel Specimen', ruler: 'Charles E. Barber (1913)', mint: 'Philadelphia', metal: 'Cu', purity: 0.75, weight: 5.00, diam: 21.2, baseVal: 34000, rarity: 5, set: null },
+    { id: 'usa_10', era: 'US Classic', name: '1937-D 3-Legged Buffalo Nickel', ruler: 'James Earle Fraser (1937)', mint: 'Denver', metal: 'Cu', purity: 0.75, weight: 5.00, diam: 21.2, baseVal: 980, rarity: 3, set: null },
+    { id: 'usa_11', era: 'US Classic', name: '1916 Standing Liberty Type 1 Quarter', ruler: 'Hermon MacNeil (1916)', mint: 'Philadelphia', metal: 'Ag', purity: 0.90, weight: 6.25, diam: 24.3, baseVal: 4600, rarity: 4, set: null },
+    { id: 'usa_12', era: 'US Classic', name: '1932-D Washington Key Date Quarter', ruler: 'John Flanagan (1932)', mint: 'Denver', metal: 'Ag', purity: 0.90, weight: 6.25, diam: 24.3, baseVal: 440, rarity: 3, set: null },
+    { id: 'usa_13', era: 'US Classic', name: '1921-D Walking Liberty Half Dollar', ruler: 'Adolph Weinman (1921)', mint: 'Denver', metal: 'Ag', purity: 0.90, weight: 12.50, diam: 30.6, baseVal: 860, rarity: 3, set: null },
+    { id: 'usa_14', era: 'US Classic', name: '1893-S Morgan Key Date Dollar', ruler: 'George T. Morgan (1893)', mint: 'San Francisco', metal: 'Ag', purity: 0.90, weight: 26.73, diam: 38.1, baseVal: 5400, rarity: 5, set: null },
+    { id: 'usa_15', era: 'US Classic', name: '1928 High Relief Peace Dollar', ruler: 'Anthony de Francisci (1928)', mint: 'Philadelphia', metal: 'Ag', purity: 0.90, weight: 26.73, diam: 38.1, baseVal: 510, rarity: 2, set: null },
+    { id: 'usa_16', era: 'US Classic', name: '1849 Mormon Deseret $5 Gold', ruler: 'Brigham Young Mint (1849)', mint: 'Salt Lake City', metal: 'Au', purity: 0.89, weight: 7.20, diam: 21.5, baseVal: 11200, rarity: 5, set: null },
+    { id: 'usa_17', era: 'US Classic', name: '1879 $4 Flowing Hair Gold Stella', ruler: 'Charles E. Barber (1879)', mint: 'Philadelphia', metal: 'Au', purity: 0.857, weight: 7.00, diam: 22.0, baseVal: 22500, rarity: 5, set: null },
+    { id: 'usa_18', era: 'US Classic', name: '1908 No Motto Indian $10 Eagle', ruler: 'Augustus Saint-Gaudens', mint: 'Philadelphia', metal: 'Au', purity: 0.90, weight: 16.72, diam: 27.0, baseVal: 1650, rarity: 2, set: null },
+
+    // --- WORLD & SOVEREIGN BULLION (14) ---
+    { id: 'wld_01', era: 'World', name: '1933 British Gold Sovereign', ruler: 'George V (1933)', mint: 'Royal Mint', metal: 'Au', purity: 0.917, weight: 7.98, diam: 22.05, baseVal: 760, rarity: 2, set: 'world_bullion' },
+    { id: 'wld_02', era: 'World', name: '1986 Platinum Liberty Trial Strike', ruler: 'US Mint Prototype', mint: 'West Point', metal: 'Pt', purity: 0.999, weight: 31.10, diam: 32.7, baseVal: 2350, rarity: 4, set: 'world_bullion' },
+    { id: 'wld_03', era: 'World', name: '1897 Russian 15 Roubles Gold Imperial', ruler: 'Nicholas II (1897)', mint: 'St. Petersburg', metal: 'Au', purity: 0.90, weight: 12.90, diam: 24.6, baseVal: 1750, rarity: 3, set: 'world_bullion' },
+    { id: 'wld_04', era: 'World', name: '1929 Mexican 50 Pesos Centenario', ruler: 'Estados Unidos Mexicanos', mint: 'Mexico City', metal: 'Au', purity: 0.90, weight: 41.67, diam: 37.0, baseVal: 3450, rarity: 3, set: 'world_bullion' },
+    { id: 'wld_05', era: 'World', name: '1967 South African 1oz Krugerrand', ruler: 'Jan van Riebeeck (1967)', mint: 'Pretoria', metal: 'Au', purity: 0.917, weight: 33.93, diam: 32.77, baseVal: 2890, rarity: 2, set: 'world_bullion' },
+    { id: 'wld_06', era: 'World', name: '1979 Canadian 1oz Gold Maple Leaf', ruler: 'Elizabeth II (1979)', mint: 'Ottawa', metal: 'Au', purity: 0.999, weight: 31.10, diam: 30.0, baseVal: 2820, rarity: 2, set: null },
+    { id: 'wld_07', era: 'World', name: '1982 First-Year Chinese Gold Panda', ruler: 'People s Bank of China', mint: 'Shanghai', metal: 'Au', purity: 0.999, weight: 31.10, diam: 32.0, baseVal: 3300, rarity: 3, set: null },
+    { id: 'wld_08', era: 'World', name: '1871 Japanese Meiji Year 4 20 Yen', ruler: 'Emperor Meiji (1871)', mint: 'Osaka', metal: 'Au', purity: 0.90, weight: 33.33, diam: 35.06, baseVal: 8900, rarity: 5, set: null },
+    { id: 'wld_09', era: 'World', name: '1915 Austrian 4 Ducats Gold Restrike', ruler: 'Franz Joseph I (1915)', mint: 'Vienna', metal: 'Au', purity: 0.986, weight: 13.96, diam: 39.5, baseVal: 1290, rarity: 2, set: null },
+    { id: 'wld_10', era: 'World', name: '1886 Swiss Bern Shooting Thaler', ruler: 'Helvetia (1886)', mint: 'Bern', metal: 'Ag', purity: 0.835, weight: 25.00, diam: 37.0, baseVal: 480, rarity: 2, set: null },
+    { id: 'wld_11', era: 'World', name: '1932 Australian Sydney Harbour Florin', ruler: 'George V (1932)', mint: 'Melbourne', metal: 'Ag', purity: 0.925, weight: 11.31, diam: 28.5, baseVal: 620, rarity: 3, set: null },
+    { id: 'wld_12', era: 'World', name: '1914 Chinese Yuan Shih-kai Fat Man Dollar', ruler: 'Republic of China (1914)', mint: 'Tientsin', metal: 'Ag', purity: 0.89, weight: 26.80, diam: 39.0, baseVal: 390, rarity: 2, set: null },
+    { id: 'wld_13', era: 'World', name: '1869 French Napoleon III 100 Francs', ruler: 'Napoleon III (1869)', mint: 'Paris', metal: 'Au', purity: 0.90, weight: 32.26, diam: 35.0, baseVal: 2950, rarity: 3, set: null },
+    { id: 'wld_14', era: 'World', name: '1847 British Victoria Gothic Crown', ruler: 'Queen Victoria (1847)', mint: 'Royal Mint', metal: 'Ag', purity: 0.925, weight: 28.28, diam: 38.6, baseVal: 4800, rarity: 4, set: null }
+  ];
+
+  const MINT_ERRORS = [
+    { id: 'none', name: 'Standard Strike', mult: 1.0, weightMod: 0, diamMod: 0 },
+    { id: 'ddo', name: 'Doubled Die Obverse (DDO)', mult: 2.35, weightMod: 0, diamMod: 0 },
+    { id: 'off_center', name: 'Off-Center Strike (15%)', mult: 2.05, weightMod: 0, diamMod: 0.9 },
+    { id: 'clipped', name: 'Curved Clipped Planchet', mult: 1.75, weightMod: -0.11, diamMod: -0.6 },
+    { id: 'brockage', name: 'Full Mirror Brockage', mult: 3.15, weightMod: 0, diamMod: 0.4 },
+    { id: 'overdate', name: 'Die Overdate Variety', mult: 1.85, weightMod: 0, diamMod: 0 },
+    { id: 'rotated', name: '180° Medallic Die Rotation', mult: 1.55, weightMod: 0, diamMod: 0 }
+  ];
+
+  const REGISTRY_SETS = [
+    { id: 'twelve_caesars', title: 'Early Caesars & Imperators', desc: 'Discover all 6 key Roman Imperial & Caesar issues.', bonusDesc: '+12% Consignment Sale Prices', bonusType: 'consign', bonusVal: 0.12 },
+    { id: 'hellenic_masters', title: 'Hellenic Silver & Gold', desc: 'Discover all 5 Classical Greek masterpieces.', bonusDesc: '-20% TPG Slabbing Fees', bonusType: 'tpg', bonusVal: 0.20 },
+    { id: 'treasure_fleet', title: '1715 & 1622 Treasure Fleet', desc: 'Recover all 5 Spanish Colonial shipwreck types.', bonusDesc: '+15% Bullion Melt Yield', bonusType: 'melt', bonusVal: 0.15 },
+    { id: 'medieval_crown', title: 'Medieval Hammered Coinage', desc: 'Discover all 5 Medieval European issues.', bonusDesc: '-50% Micro-Needle Slip Risk', bonusType: 'steady', bonusVal: 0.50 },
+    { id: 'american_icons', title: 'American Numismatic Icons', desc: 'Discover all 6 Classic US rarities.', bonusDesc: '+20% Consignment Sale Prices', bonusType: 'consign', bonusVal: 0.20 },
+    { id: 'world_bullion', title: 'World Sovereign & Platinum', desc: 'Discover all 5 World Sovereign bullion pieces.', bonusDesc: '+10% Bullion Melt Yield', bonusType: 'melt', bonusVal: 0.10 }
+  ];
+
+  const CRUST_TYPES = [
+    'Loam & Soil Patina',
+    'Calcified Marine Crust',
+    'Horn Silver (Chlorargyrite)',
+    'Heavy Mineral Matrix'
+  ];
+
+  /* =========================================================================
+     STATE INITIALIZATION
+     ========================================================================= */
+  function defaultState() {
+    return {
+      cycle: 1,
+      cash: 1250.00,
+      reputation: 10,
+      activeTab: 'sourcing',
+      auctionSubTab: 'consignment',
+      trayFilter: 'all',
+      codexEraFilter: 'ALL',
+      selectedCoinId: null,
+      tray: [],
+      tpgQueue: [],
+      consignments: [],
+      sniperAuctions: [],
+      hoardLots: [],
+      clearanceLots: [],
+      mysteryParcels: [],
+      discoveredIds: [],
+      discoveredErrors: [],
+      spot: { Au: 2680, Ag: 31.50, Pt: 990, Cu: 4.40 },
+      spotDelta: { Au: 0, Ag: 0, Pt: 0, Cu: 0 },
+      god: {
+        xray: false,
+        steadyHands: false
+      },
+      stats: {
+        coinsCleaned: 0,
+        coinsSlabbed: 0,
+        totalSales: 0,
+        fakesCaught: 0
+      }
+    };
+  }
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = safeStorage.get(SAVE_KEY);
+      if (!raw) {
+        const fresh = defaultState();
+        populateMarkets(fresh);
+        return fresh;
+      }
+      const parsed = JSON.parse(raw);
+      const merged = Object.assign(defaultState(), parsed);
+      merged.god = Object.assign({ xray: false, steadyHands: false }, parsed.god || {});
+      merged.stats = Object.assign({ coinsCleaned: 0, coinsSlabbed: 0, totalSales: 0, fakesCaught: 0 }, parsed.stats || {});
+      if (!merged.hoardLots || merged.hoardLots.length === 0) populateMarkets(merged);
+      return merged;
+    } catch (e) {
+      const fresh = defaultState();
+      populateMarkets(fresh);
+      return fresh;
+    }
+  }
+
+  function saveState() {
+    try {
+      safeStorage.set(SAVE_KEY, JSON.stringify(state));
+      const el = document.getElementById('saveStatus');
+      if (el) {
+        el.textContent = 'SAVED';
+        el.style.color = 'var(--accent-emerald)';
+        setTimeout(function () {
+          if (el) {
+            el.textContent = 'AUTO-SAVED';
+            el.style.color = 'var(--text-muted)';
+          }
+        }, 800);
+      }
+    } catch (e) {
+      // Ignore
+    }
+  }
+
+  function setLog(msg) {
+    const el = document.getElementById('logBannerText');
+    if (el) el.textContent = msg;
+  }
+
+  /* =========================================================================
+     FORMATTING & MATH HELPERS
+     ========================================================================= */
+  function fmtMoney(val) {
+    if (isNaN(val) || val === null) return '$0.00';
+    const sign = val < 0 ? '-' : '';
+    const abs = Math.abs(val);
+    if (abs >= 1e12) return sign + '$' + (abs / 1e12).toFixed(2) + 'T';
+    if (abs >= 1e9) return sign + '$' + (abs / 1e9).toFixed(2) + 'B';
+    if (abs >= 1e6) return sign + '$' + (abs / 1e6).toFixed(2) + 'M';
+    if (abs >= 10000) return sign + '$' + (abs / 1e3).toFixed(2) + 'k';
+    return sign + '$' + abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function uid() {
+    return 'c_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+  }
+
+  function rand(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+  function randInt(min, max) {
+    return Math.floor(rand(min, max + 1));
+  }
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function gradeLabel(num) {
+    if (num >= 70) return 'MS-70';
+    if (num >= 67) return 'MS-67';
+    if (num >= 65) return 'MS-65';
+    if (num >= 62) return 'MS-62';
+    if (num >= 55) return 'AU-55';
+    if (num >= 40) return 'EF-40';
+    if (num >= 20) return 'VF-20';
+    if (num >= 12) return 'F-12';
+    if (num >= 8) return 'VG-8';
+    if (num >= 4) return 'G-4';
+    return 'AG-3';
+  }
+
+  function getCompletedSets() {
+    return REGISTRY_SETS.filter(function (set) {
+      const members = COIN_CATALOG.filter(function (c) { return c.set === set.id; });
+      return members.length > 0 && members.every(function (m) { return state.discoveredIds.indexOf(m.id) !== -1; });
+    });
+  }
+
+  function getBonusMultiplier(type) {
+    const completed = getCompletedSets();
+    let total = 0;
+    completed.forEach(function (s) {
+      if (s.bonusType === type) total += s.bonusVal;
+    });
+    return total;
+  }
+
+  function getRankTitle() {
+    const d = state.discoveredIds.length;
+    const s = state.stats.coinsSlabbed;
+    const score = d * 2 + s * 2 + Math.floor(state.reputation / 5);
+    if (score >= 220) return 'Grand Curator & Master Numismatist';
+    if (score >= 130) return 'Senior Attribution Specialist';
+    if (score >= 65) return 'Certified Grading Numismatist';
+    if (score >= 25) return 'Bench Conservator';
+    return 'Apprentice Numismatist';
+  }
+
+  /* =========================================================================
+     PROCEDURAL COIN GENERATOR
+     ========================================================================= */
+  function weightedCoinPick(pool, minR, maxR) {
+    const filtered = pool.filter(function (c) { return c.rarity >= minR && c.rarity <= maxR; });
+    const list = filtered.length ? filtered : pool;
+    const weighted = [];
+    list.forEach(function (c) {
+      const w = Math.max(1, 7 - c.rarity);
+      for (let i = 0; i < w; i++) weighted.push(c);
+    });
+    return pick(weighted);
+  }
+
+  function generateCoin(opts) {
+    opts = opts || {};
+    const pool = opts.era
+      ? COIN_CATALOG.filter(function (c) { return c.era === opts.era; })
+      : COIN_CATALOG;
+
+    let template = opts.templateId
+      ? COIN_CATALOG.find(function (c) { return c.id === opts.templateId; })
+      : weightedCoinPick(pool, opts.minRarity || 1, opts.maxRarity || 5);
+
+    if (!template) template = pick(COIN_CATALOG);
+
+    let errorObj = MINT_ERRORS[0];
+    if (opts.errorId) {
+      errorObj = MINT_ERRORS.find(function (e) { return e.id === opts.errorId; }) || MINT_ERRORS[0];
+    } else if (Math.random() < (opts.errorChance || 0.15)) {
+      errorObj = pick(MINT_ERRORS.slice(1));
+    }
+
+    const baseGrade = opts.grade || pick([8, 12, 20, 20, 40, 40, 55, 55, 62, 65, 67, 70]);
+    const isCounterfeit = opts.allowFake ? (Math.random() < 0.08) : false;
+
+    const crustLevel = opts.crustLevel !== undefined ? opts.crustLevel : randInt(45, 98);
+    const crustType = crustLevel === 0 ? 'None' : (opts.crustType || pick(CRUST_TYPES));
+    const bronzeDisease = (template.metal === 'Cu' && crustLevel > 20 && Math.random() < 0.25);
+
+    let toning = 'Neutral Patina';
+    if (baseGrade >= 62 && Math.random() < 0.55) toning = 'Original Mint Luster';
+    else if (Math.random() < 0.4) toning = 'Natural Cabinet Toning';
+
+    let actualWeight = template.weight * (1 + errorObj.weightMod) * rand(0.985, 1.015);
+    let actualDiam = template.diam + errorObj.diamMod + rand(-0.25, 0.25);
+    let measuredPurity = template.purity;
+
+    if (isCounterfeit) {
+      actualWeight = template.weight * rand(0.76, 0.87);
+      measuredPurity = +(template.purity * rand(0.25, 0.45)).toFixed(2);
+    }
+
+    return {
+      id: uid(),
+      templateId: template.id,
+      era: template.era,
+      name: template.name,
+      ruler: template.ruler,
+      mint: template.mint,
+      metal: template.metal,
+      stdPurity: template.purity,
+      measuredPurity: +measuredPurity.toFixed(3),
+      stdWeight: template.weight,
+      actualWeight: +actualWeight.toFixed(2),
+      stdDiam: template.diam,
+      actualDiam: +actualDiam.toFixed(1),
+      baseVal: template.baseVal,
+      rarity: template.rarity,
+      grade: baseGrade,
+      errorId: errorObj.id,
+      errorName: errorObj.name,
+      errorMult: errorObj.mult,
+      crustLevel: crustLevel,
+      crustType: crustType,
+      bronzeDisease: bronzeDisease,
+      toning: toning,
+      isCounterfeit: isCounterfeit,
+      weighed: false,
+      xrfScanned: false,
+      attributed: crustLevel === 0 && opts.preAttributed ? true : false,
+      slabbed: opts.preSlabbed || false,
+      slabGradeText: opts.preSlabbed ? gradeLabel(baseGrade) : null,
+      detailsFlag: null
+    };
+  }
+
+  function calculateMeltValue(coin) {
+    const ozWeight = coin.actualWeight / 31.1035;
+    const lbWeight = coin.actualWeight / 453.592;
+    const purity = coin.isCounterfeit ? 0.15 : coin.stdPurity;
+    let raw = 0;
+    if (coin.metal === 'Au') raw = ozWeight * purity * state.spot.Au;
+    else if (coin.metal === 'Ag') raw = ozWeight * purity * state.spot.Ag;
+    else if (coin.metal === 'Pt') raw = ozWeight * purity * state.spot.Pt;
+    else raw = lbWeight * purity * state.spot.Cu;
+
+    const meltBonus = 1 + getBonusMultiplier('melt');
+    return Math.max(0.50, +(raw * meltBonus).toFixed(2));
+  }
+
+  function calculateBookValue(coin) {
+    if (coin.isCounterfeit && (coin.xrfScanned || coin.slabbed || coin.detailsFlag === 'Counterfeit')) {
+      return 12.00;
+    }
+    const gradeFactor = Math.pow(coin.grade / 25, 1.48);
+    let val = coin.baseVal * gradeFactor * coin.errorMult;
+
+    if (coin.toning === 'Original Mint Luster') val *= 1.18;
+    else if (coin.toning === 'Natural Cabinet Toning') val *= 1.10;
+
+    if (coin.detailsFlag === 'Harshly Cleaned') val *= 0.48;
+    if (coin.detailsFlag === 'Electrolysis Porous') val *= 0.42;
+    if (coin.bronzeDisease) val *= 0.55;
+
+    if (coin.crustLevel > 15) {
+      val *= Math.max(0.15, 1 - (coin.crustLevel / 115));
+    }
+
+    if (!coin.attributed) val *= 0.45;
+    if (coin.slabbed && !coin.detailsFlag) val *= 1.35;
+
+    const melt = calculateMeltValue(coin);
+    return +Math.max(melt, val).toFixed(2);
+  }
+
+  /* =========================================================================
+     MARKET & AUCTION POPULATION
+     ========================================================================= */
+  function populateMarkets(targetState) {
+    targetState = targetState || state;
+    const hoardConfigs = [
+      { title: 'Danube Riverbed Roman Bronze & Silver Hoard', era: 'Roman', count: 6, crust: 'Loam & Soil Patina', price: 155, maxR: 3 },
+      { title: '1715 Fleet Coral-Fused Shipwreck Clump', era: 'Shipwreck', count: 5, crust: 'Calcified Marine Crust', price: 720, maxR: 4 },
+      { title: 'Aegean & Levant Silver Drachm Parcel', era: 'Greek', count: 5, crust: 'Horn Silver (Chlorargyrite)', price: 560, maxR: 4 },
+      { title: 'Medieval Cathedral Foundation Hoard', era: 'Medieval', count: 5, crust: 'Heavy Mineral Matrix', price: 490, maxR: 4 },
+      { title: 'Estate Safe Unsearched Multi-Era Jar', era: null, count: 8, crust: 'Heavy Mineral Matrix', price: 410, maxR: 4 }
+    ];
+
+    targetState.hoardLots = hoardConfigs.map(function (cfg) {
+      const coins = [];
+      for (let i = 0; i < cfg.count; i++) {
+        coins.push(generateCoin({
+          era: cfg.era,
+          crustLevel: randInt(60, 99),
+          crustType: cfg.crust,
+          maxRarity: cfg.maxR,
+          allowFake: true
+        }));
+      }
+      const grossWeight = coins.reduce(function (s, c) { return s + c.actualWeight; }, 0).toFixed(1);
+      return {
+        id: uid(),
+        title: cfg.title,
+        eraLabel: cfg.era || 'Mixed World & Ancient',
+        crustProfile: cfg.crust,
+        count: cfg.count,
+        grossWeight: grossWeight,
+        price: cfg.price,
+        coins: coins
+      };
+    });
+
+    targetState.clearanceLots = [];
+    for (let i = 0; i < 6; i++) {
+      const c = generateCoin({
+        crustLevel: randInt(0, 65),
+        allowFake: true,
+        errorChance: 0.22
+      });
+      if (c.crustLevel <= 20) c.attributed = Math.random() < 0.5;
+      const trueEst = calculateBookValue(c);
+      const discountPct = randInt(34, 93);
+      const salePrice = Math.max(8, +(trueEst * (1 - discountPct / 100)).toFixed(2));
+      targetState.clearanceLots.push({
+        id: uid(),
+        sourceLabel: pick(['Estate Safe Cleanout', 'Pawn Melt Tray', 'Unattributed Dealer Junk Box', 'Bankruptcy Liquidation']),
+        discountPct: discountPct,
+        salePrice: salePrice,
+        coin: c
+      });
+    }
+
+    targetState.sniperAuctions = [];
+    for (let j = 0; j < 6; j++) {
+      const sc = generateCoin({
+        crustLevel: randInt(0, 35),
+        minRarity: 2,
+        maxRarity: 5,
+        allowFake: true,
+        errorChance: 0.24
+      });
+      sc.attributed = Math.random() < 0.65;
+      if (sc.attributed && Math.random() < 0.35) {
+        sc.slabbed = true;
+        sc.slabGradeText = gradeLabel(sc.grade);
+      }
+      const est = calculateBookValue(sc);
+      const startBid = Math.max(15, +(est * rand(0.35, 0.58)).toFixed(2));
+      targetState.sniperAuctions.push({
+        id: uid(),
+        lotNum: 'LOT-' + randInt(100, 999),
+        coin: sc,
+        currentBid: startBid,
+        highBidder: pick(['AI_Dealer_Vance', 'Collector_Kestrel', 'AureusVault_LLC', 'Opening Reserve']),
+        playerLeading: false,
+        cyclesLeft: randInt(1, 3),
+        snipeExtensions: 0
+      });
+    }
+  }
+
+  /* =========================================================================
+     CORE GAMEPLAY ENGINE
+     ========================================================================= */
+  function registerDiscovery(coin) {
+    if (!coin.attributed || coin.isCounterfeit) return;
+    if (state.discoveredIds.indexOf(coin.templateId) === -1) {
+      state.discoveredIds.push(coin.templateId);
+    }
+    if (coin.errorId !== 'none' && state.discoveredErrors.indexOf(coin.errorId) === -1) {
+      state.discoveredErrors.push(coin.errorId);
+    }
+  }
+
+  function finalizeSlabbing(coin) {
+    coin.slabbed = true;
+    state.stats.coinsSlabbed += 1;
+    if (coin.isCounterfeit) {
+      coin.detailsFlag = 'Counterfeit';
+      coin.slabGradeText = 'BODYBAGGED — NOT GENUINE';
+      state.stats.fakesCaught += 1;
+    } else if (coin.detailsFlag) {
+      coin.slabGradeText = gradeLabel(coin.grade) + ' Details (' + coin.detailsFlag + ')';
+    } else {
+      coin.slabGradeText = gradeLabel(coin.grade) + (coin.errorId !== 'none' ? ' [ERROR]' : '');
+    }
+    registerDiscovery(coin);
+  }
+
+  function advanceCycle() {
+    state.cycle += 1;
+
+    ['Au', 'Ag', 'Pt', 'Cu'].forEach(function (m) {
+      const pct = rand(-0.045, 0.052);
+      const oldVal = state.spot[m];
+      const nextVal = Math.max(1, +(oldVal * (1 + pct)).toFixed(2));
+      state.spotDelta[m] = +((nextVal - oldVal) / oldVal * 100).toFixed(1);
+      state.spot[m] = nextVal;
+    });
+
+    let bdWarnings = 0;
+    state.tray.forEach(function (c) {
+      if (c.bronzeDisease) {
+        c.grade = Math.max(3, c.grade - 4);
+        bdWarnings++;
+      }
+    });
+
+    const stillPending = [];
+    let newlySlabbed = 0;
+    state.tpgQueue.forEach(function (item) {
+      item.cyclesLeft -= 1;
+      if (item.cyclesLeft <= 0) {
+        finalizeSlabbing(item.coin);
+        state.tray.unshift(item.coin);
+        newlySlabbed++;
+      } else {
+        stillPending.push(item);
+      }
+    });
+    state.tpgQueue = stillPending;
+
+    const remainingConsignments = [];
+    let soldCount = 0;
+    let soldRevenue = 0;
+    const consignBonus = 1 + getBonusMultiplier('consign');
+
+    state.consignments.forEach(function (listing) {
+      const book = calculateBookValue(listing.coin) * consignBonus;
+      const ratio = listing.askPrice / Math.max(1, book);
+      const sellProb = Math.min(0.88, Math.max(0.12, (1.28 - ratio) * 1.15));
+      if (Math.random() < sellProb) {
+        const finalSale = +(listing.askPrice * consignBonus).toFixed(2);
+        state.cash = +(state.cash + finalSale).toFixed(2);
+        state.reputation += listing.coin.slabbed ? 3 : 1;
+        state.stats.totalSales += finalSale;
+        soldCount++;
+        soldRevenue += finalSale;
+      } else {
+        const newOffer = +(listing.askPrice * rand(0.82, 0.94)).toFixed(2);
+        if (newOffer > listing.currentOffer) listing.currentOffer = newOffer;
+        remainingConsignments.push(listing);
+      }
+    });
+    state.consignments = remainingConsignments;
+
+    const activeSnipers = [];
+    let wonSnipers = 0;
+    state.sniperAuctions.forEach(function (auc) {
+      if (!auc.playerLeading && Math.random() < 0.45) {
+        auc.currentBid = +(auc.currentBid * 1.08).toFixed(2);
+        auc.highBidder = pick(['SilverFox_Numis', 'RelicHunter88', 'EstateLiquidator', 'SovereignStack']);
+      }
+      auc.cyclesLeft -= 1;
+      if (auc.cyclesLeft <= 0) {
+        if (auc.playerLeading) {
+          state.tray.unshift(auc.coin);
+          registerDiscovery(auc.coin);
+          wonSnipers++;
+        }
+      } else {
+        activeSnipers.push(auc);
+      }
+    });
+    while (activeSnipers.length < 6) {
+      const c = generateCoin({ crustLevel: randInt(0, 30), minRarity: 2, maxRarity: 5, allowFake: true, errorChance: 0.24 });
+      c.attributed = Math.random() < 0.65;
+      const est = calculateBookValue(c);
+      activeSnipers.push({
+        id: uid(),
+        lotNum: 'LOT-' + randInt(100, 999),
+        coin: c,
+        currentBid: Math.max(15, +(est * rand(0.35, 0.56)).toFixed(2)),
+        highBidder: 'Opening Reserve',
+        playerLeading: false,
+        cyclesLeft: randInt(2, 3),
+        snipeExtensions: 0
+      });
+    }
+    state.sniperAuctions = activeSnipers;
+
+    state.mysteryParcels.forEach(function (p) {
+      if (p.cyclesLeft > 0) p.cyclesLeft -= 1;
+    });
+
+    if (state.cycle % 2 === 1) {
+      populateMarkets(state);
+    }
+
+    const notes = [];
+    if (soldCount) notes.push('Sold ' + soldCount + ' consignment(s) for ' + fmtMoney(soldRevenue));
+    if (newlySlabbed) notes.push(newlySlabbed + ' TPG slab(s) returned');
+    if (wonSnipers) notes.push('Won ' + wonSnipers + ' sniper auction(s)');
+    if (bdWarnings) notes.push('WARNING: ' + bdWarnings + ' coin(s) took Bronze Disease damage!');
+    if (!notes.length) notes.push('Spot prices updated & markets refreshed.');
+    setLog('Cycle ' + state.cycle + ': ' + notes.join(' • '));
+
+    saveState();
+    renderAll();
+  }
+
+  function getSelectedCoin() {
+    if (!state.tray.length) return null;
+    let coin = state.tray.find(function (c) { return c.id === state.selectedCoinId; });
+    if (!coin) {
+      coin = state.tray[0];
+      state.selectedCoinId = coin.id;
+    }
+    return coin;
+  }
+
+  /* =========================================================================
+     GLOBAL EVENT DELEGATION (ZERO INLINE ONCLICK SCOPE ISSUES)
+     ========================================================================= */
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const action = el.getAttribute('data-action');
+    const id = el.getAttribute('data-id');
+
+    if (action === 'switch-tab') {
+      state.activeTab = el.getAttribute('data-tab');
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === state.activeTab);
+      });
+      saveState();
+      renderMain();
+    } else if (action === 'switch-auction-sub') {
+      state.auctionSubTab = el.getAttribute('data-sub');
+      renderMain();
+    } else if (action === 'set-tray-filter') {
+      state.trayFilter = el.getAttribute('data-filter');
+      renderMain();
+    } else if (action === 'set-codex-filter') {
+      state.codexEraFilter = el.getAttribute('data-era');
+      renderMain();
+    } else if (action === 'advance-cycle') {
+      advanceCycle();
+    } else if (action === 'toggle-god') {
+      const drawer = document.getElementById('godDrawer');
+      const backdrop = document.getElementById('drawerBackdrop');
+      const btn = document.getElementById('godHeaderBtn');
+      const isOpen = drawer.classList.toggle('open');
+      backdrop.classList.toggle('open', isOpen);
+      btn.classList.toggle('active', isOpen);
+      if (isOpen) populateGodSelects();
+    } else if (action === 'buy-hoard') {
+      const hIdx = state.hoardLots.findIndex(function (h) { return h.id === id; });
+      if (hIdx === -1) return;
+      const lot = state.hoardLots[hIdx];
+      if (state.cash < lot.price) { setLog('Insufficient treasury funds.'); return; }
+      state.cash = +(state.cash - lot.price).toFixed(2);
+      lot.coins.forEach(function (c) { state.tray.unshift(c); });
+      if (!state.selectedCoinId && lot.coins.length) state.selectedCoinId = lot.coins[0].id;
+      state.hoardLots.splice(hIdx, 1);
+      setLog('Acquired "' + lot.title + '" (' + lot.count + ' coins added to Tray).');
+      saveState();
+      renderAll();
+    } else if (action === 'buy-clearance') {
+      const cIdx = state.clearanceLots.findIndex(function (l) { return l.id === id; });
+      if (cIdx === -1) return;
+      const cLot = state.clearanceLots[cIdx];
+      if (state.cash < cLot.salePrice) { setLog('Insufficient treasury funds.'); return; }
+      state.cash = +(state.cash - cLot.salePrice).toFixed(2);
+      state.tray.unshift(cLot.coin);
+      registerDiscovery(cLot.coin);
+      state.selectedCoinId = cLot.coin.id;
+      state.clearanceLots.splice(cIdx, 1);
+      setLog('Snagged clearance coin for ' + fmtMoney(cLot.salePrice) + ' (' + cLot.discountPct + '% off).');
+      saveState();
+      renderAll();
+    } else if (action === 'melt-coin') {
+      const mIdx = state.tray.findIndex(function (c) { return c.id === id; });
+      if (mIdx === -1) return;
+      const mCoin = state.tray[mIdx];
+      const payout = calculateMeltValue(mCoin);
+      state.cash = +(state.cash + payout).toFixed(2);
+      state.tray.splice(mIdx, 1);
+      if (state.selectedCoinId === id) state.selectedCoinId = state.tray.length ? state.tray[0].id : null;
+      setLog('Melted coin for ' + fmtMoney(payout) + ' raw ' + mCoin.metal + ' bullion.');
+      saveState();
+      renderAll();
+    } else if (action === 'select-coin') {
+      state.selectedCoinId = id;
+      renderMain();
+    } else if (action === 'clean-coin') {
+      handleCleanCoin(el.getAttribute('data-method'));
+    } else if (action === 'batch-clean') {
+      let affected = 0;
+      state.tray.forEach(function (c) {
+        if (!c.slabbed && (c.crustLevel > 0 || c.bronzeDisease)) {
+          c.bronzeDisease = false;
+          c.crustLevel = Math.max(0, c.crustLevel - 20);
+          if (c.crustLevel === 0) {
+            c.crustType = 'None';
+            state.stats.coinsCleaned += 1;
+          }
+          affected++;
+        }
+      });
+      setLog(affected ? ('Batch safe pass completed on ' + affected + ' tray coin(s).') : 'No uncleaned coins in tray.');
+      saveState();
+      renderAll();
+    } else if (action === 'run-lab') {
+      handleLabInstrument(el.getAttribute('data-tool'));
+    } else if (action === 'submit-tpg') {
+      handleSubmitTPG(el.getAttribute('data-tier'));
+    } else if (action === 'consign-coin') {
+      const pct = parseFloat(el.getAttribute('data-pct')) || 0.85;
+      handleConsignCoin(id, pct);
+    } else if (action === 'accept-offer') {
+      const oIdx = state.consignments.findIndex(function (l) { return l.id === id; });
+      if (oIdx === -1) return;
+      const listing = state.consignments[oIdx];
+      const payout = +(listing.currentOffer * (1 + getBonusMultiplier('consign'))).toFixed(2);
+      state.cash = +(state.cash + payout).toFixed(2);
+      state.stats.totalSales += payout;
+      state.reputation += 1;
+      state.consignments.splice(oIdx, 1);
+      setLog('Accepted collector offer of ' + fmtMoney(payout) + ' for ' + listing.coin.name + '.');
+      saveState();
+      renderAll();
+    } else if (action === 'cancel-consign') {
+      const pIdx = state.consignments.findIndex(function (l) { return l.id === id; });
+      if (pIdx === -1) return;
+      const pulled = state.consignments[pIdx];
+      state.tray.unshift(pulled.coin);
+      state.consignments.splice(pIdx, 1);
+      setLog('Pulled ' + pulled.coin.name + ' back to Bench Tray.');
+      saveState();
+      renderAll();
+    } else if (action === 'bid-sniper') {
+      handleBidSniper(id);
+    } else if (action === 'send-mystery') {
+      const sIdx = state.tray.findIndex(function (c) { return c.id === id; });
+      if (sIdx === -1) return;
+      const sCoin = state.tray[sIdx];
+      if (!sCoin.attributed || sCoin.isCounterfeit) {
+        setLog('Only authentic, attributed coins can be shipped in Mystery Exchange.');
+        return;
+      }
+      const sentVal = calculateBookValue(sCoin);
+      state.tray.splice(sIdx, 1);
+      state.mysteryParcels.push({ id: uid(), sentName: sCoin.name, sentValue: sentVal, cyclesLeft: 1 });
+      setLog('Shipped ' + sCoin.name + ' to Mystery Collector Exchange. Return parcel arrives next cycle.');
+      saveState();
+      renderAll();
+    } else if (action === 'open-mystery') {
+      const mpIdx = state.mysteryParcels.findIndex(function (p) { return p.id === id; });
+      if (mpIdx === -1) return;
+      const parcel = state.mysteryParcels[mpIdx];
+      if (parcel.cyclesLeft > 0) return;
+      const minR = parcel.sentValue >= 2000 ? 4 : (parcel.sentValue >= 500 ? 3 : 2);
+      const rewardCoin = generateCoin({
+        minRarity: minR,
+        maxRarity: 5,
+        crustLevel: randInt(0, 30),
+        grade: pick([40, 55, 62, 65, 67]),
+        allowFake: false,
+        errorChance: 0.25
+      });
+      rewardCoin.attributed = true;
+      registerDiscovery(rewardCoin);
+      state.tray.unshift(rewardCoin);
+      state.selectedCoinId = rewardCoin.id;
+      state.mysteryParcels.splice(mpIdx, 1);
+      setLog('Opened Mystery Parcel: Received ' + rewardCoin.name + ' (' + gradeLabel(rewardCoin.grade) + ')!');
+      saveState();
+      renderAll();
+    } else if (action === 'god-clean-selected') {
+      const gCoin = getSelectedCoin();
+      if (!gCoin) return;
+      gCoin.crustLevel = 0;
+      gCoin.crustType = 'None';
+      gCoin.bronzeDisease = false;
+      gCoin.detailsFlag = null;
+      gCoin.toning = 'Original Mint Luster';
+      gCoin.attributed = true;
+      gCoin.weighed = true;
+      gCoin.xrfScanned = true;
+      registerDiscovery(gCoin);
+      setLog('GOD MODE: Instantly conserved & attributed ' + gCoin.name + '.');
+      saveState();
+      renderAll();
+    } else if (action === 'god-slab-all') {
+      if (!state.tpgQueue.length) { setLog('GOD MODE: TPG Queue is empty.'); return; }
+      const cnt = state.tpgQueue.length;
+      state.tpgQueue.forEach(function (item) {
+        finalizeSlabbing(item.coin);
+        state.tray.unshift(item.coin);
+      });
+      state.tpgQueue = [];
+      setLog('GOD MODE: Instantly returned ' + cnt + ' TPG slab(s).');
+      saveState();
+      renderAll();
+    } else if (action === 'god-spawn-coin') {
+      const tId = document.getElementById('godCoinTypeSelect').value;
+      const eId = document.getElementById('godErrorSelect').value;
+      const gr = parseInt(document.getElementById('godGradeSelect').value, 10);
+      const cr = parseInt(document.getElementById('godCrustSelect').value, 10);
+      const spawned = generateCoin({ templateId: tId, errorId: eId, grade: gr, crustLevel: cr, allowFake: false, preAttributed: cr === 0 });
+      if (spawned.attributed) registerDiscovery(spawned);
+      state.tray.unshift(spawned);
+      state.selectedCoinId = spawned.id;
+      setLog('GOD MODE: Spawned ' + spawned.name + ' (' + gradeLabel(gr) + ').');
+      saveState();
+      renderAll();
+    } else if (action === 'god-spawn-hoard') {
+      const era = el.getAttribute('data-era');
+      for (let k = 0; k < 8; k++) {
+        state.tray.unshift(generateCoin({ era: era, minRarity: 3, maxRarity: 5, crustLevel: randInt(25, 85), allowFake: false, errorChance: 0.25 }));
+      }
+      if (!state.selectedCoinId && state.tray.length) state.selectedCoinId = state.tray[0].id;
+      setLog('GOD MODE: Spawned 8 high-tier ' + era + ' coins into Tray.');
+      saveState();
+      renderAll();
+    } else if (action === 'god-spawn-mystery') {
+      state.mysteryParcels.push({ id: uid(), sentName: 'God Mode VIP Dispatch', sentValue: 4500, cyclesLeft: 0 });
+      setLog('GOD MODE: Ready-to-open Mystery Parcel added to Auction -> Mystery Exchange!');
+      saveState();
+      renderAll();
+    } else if (action === 'god-add-cash') {
+      const amt = parseFloat(el.getAttribute('data-amt')) || 5000;
+      state.cash = +(state.cash + amt).toFixed(2);
+      setLog('GOD MODE: Added ' + fmtMoney(amt) + ' to Treasury.');
+      saveState();
+      renderAll();
+    } else if (action === 'god-buyout-consign') {
+      if (!state.consignments.length) { setLog('GOD MODE: No active consignments.'); return; }
+      let tot = 0;
+      state.consignments.forEach(function (l) { tot += l.askPrice; });
+      state.cash = +(state.cash + tot).toFixed(2);
+      state.stats.totalSales += tot;
+      const bCnt = state.consignments.length;
+      state.consignments = [];
+      setLog('GOD MODE: Bought out ' + bCnt + ' consignment(s) for ' + fmtMoney(tot) + '.');
+      saveState();
+      renderAll();
+    } else if (action === 'god-spot') {
+      const mult = parseFloat(el.getAttribute('data-mult')) || 1;
+      ['Au', 'Ag', 'Pt', 'Cu'].forEach(function (m) {
+        state.spot[m] = +(state.spot[m] * mult).toFixed(2);
+        state.spotDelta[m] = +((mult - 1) * 100).toFixed(1);
+      });
+      setLog('GOD MODE: Adjusted bullion spot prices by ' + ((mult - 1) * 100).toFixed(0) + '%.');
+      saveState();
+      renderAll();
+    } else if (action === 'export-save') {
+      const json = JSON.stringify(state, null, 2);
+      const box = document.getElementById('saveJsonArea');
+      if (box) box.value = json;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(json).catch(function () {});
+      }
+      setLog('Save JSON exported to text box & copied to clipboard.');
+    } else if (action === 'import-save') {
+      const inBox = document.getElementById('saveJsonArea');
+      if (!inBox || !inBox.value.trim()) { setLog('Paste JSON save text first.'); return; }
+      try {
+        const parsed = JSON.parse(inBox.value.trim());
+        if (typeof parsed.cash !== 'number' || !Array.isArray(parsed.tray)) throw new Error('Bad JSON');
+        state = Object.assign(defaultState(), parsed);
+        saveState();
+        setLog('JSON Save restored successfully!');
+        renderAll();
+      } catch (err) {
+        setLog('Import failed: Invalid JSON save structure.');
+      }
+    } else if (action === 'hard-reset') {
+      safeStorage.remove(SAVE_KEY);
+      state = defaultState();
+      populateMarkets(state);
+      saveState();
+      setLog('Ledger reset to fresh Cycle 1 state.');
+      renderAll();
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    const ch = e.target.getAttribute('data-change');
+    if (ch === 'god-xray') {
+      state.god.xray = e.target.checked;
+      setLog('GOD MODE: X-Ray Vision ' + (state.god.xray ? 'ON' : 'OFF'));
+      saveState();
+      renderAll();
+    } else if (ch === 'god-steady') {
+      state.god.steadyHands = e.target.checked;
+      setLog('GOD MODE: Steady Hands ' + (state.god.steadyHands ? 'ON' : 'OFF'));
+      saveState();
+      renderAll();
+    }
+  });
+
+  function handleCleanCoin(method) {
+    const coin = getSelectedCoin();
+    if (!coin || coin.slabbed) return;
+
+    if (method === 'bamboo') {
+      if (coin.crustLevel <= 0) { setLog('Surface already free of crust.'); return; }
+      coin.crustLevel = Math.max(0, coin.crustLevel - 20);
+      if (coin.crustLevel === 0) { coin.crustType = 'None'; state.stats.coinsCleaned += 1; }
+      setLog('Bamboo Pick & Distilled Water pass complete. Crust: ' + coin.crustLevel + '%.');
+    } else if (method === 'sesqui') {
+      const hadBD = coin.bronzeDisease;
+      coin.bronzeDisease = false;
+      coin.crustLevel = Math.max(0, coin.crustLevel - 14);
+      if (coin.crustLevel === 0) coin.crustType = 'None';
+      setLog(hadBD ? 'Sodium Sesquicarbonate neutralized active Bronze Disease!' : ('Sesquicarbonate bath softened crust to ' + coin.crustLevel + '%.'));
+    } else if (method === 'needle') {
+      if (coin.crustLevel <= 0) { setLog('No crust left for micro-needle.'); return; }
+      const steadyMult = 1 - getBonusMultiplier('steady');
+      const slipChance = state.god.steadyHands ? 0 : (0.13 * steadyMult);
+      coin.crustLevel = Math.max(0, coin.crustLevel - 45);
+      if (coin.crustLevel === 0) { coin.crustType = 'None'; state.stats.coinsCleaned += 1; }
+      if (Math.random() < slipChance) {
+        coin.detailsFlag = 'Harshly Cleaned';
+        coin.toning = 'Harshly Cleaned (Hairlines)';
+        setLog('SLIP! Micro-needle scratched field -> Details (Harshly Cleaned).');
+      } else {
+        setLog('Micro-needle cleared crust to ' + coin.crustLevel + '% with zero hairlines.');
+      }
+    } else if (method === 'electrolysis') {
+      coin.crustLevel = 0;
+      coin.crustType = 'None';
+      coin.bronzeDisease = false;
+      coin.detailsFlag = 'Electrolysis Porous';
+      coin.toning = 'Electrolysis Stripped (Porous)';
+      state.stats.coinsCleaned += 1;
+      setLog('Electrolysis stripped 100% crust (patina stripped -> Details designation).');
+    }
+    saveState();
+    renderAll();
+  }
+
+  function handleLabInstrument(tool) {
+    const coin = getSelectedCoin();
+    if (!coin) return;
+    if (tool === 'scale') {
+      coin.weighed = true;
+      setLog('0.01g Scale & Caliper: ' + coin.actualWeight + 'g / ' + coin.actualDiam + 'mm.');
+    } else if (tool === 'xrf') {
+      coin.xrfScanned = true;
+      if (coin.isCounterfeit) {
+        coin.detailsFlag = 'Counterfeit';
+        setLog('XRF ALERT: Core alloy anomaly (' + (coin.measuredPurity * 100).toFixed(1) + '% ' + coin.metal + ') — Counterfeit!');
+      } else {
+        setLog('XRF Verified: ' + (coin.measuredPurity * 100).toFixed(1) + '% ' + coin.metal + ' authentic signature.');
+      }
+    } else if (tool === 'attribute') {
+      if (coin.crustLevel > 25 && !state.god.xray) {
+        setLog('Crust >25% obscures legends. Clean coin below 25% first!');
+        return;
+      }
+      coin.attributed = true;
+      registerDiscovery(coin);
+      setLog('Attributed: ' + coin.name + ' — ' + coin.errorName + '. Logged in Codex!');
+    } else if (tool === 'all') {
+      coin.weighed = true;
+      coin.xrfScanned = true;
+      if (coin.isCounterfeit) coin.detailsFlag = 'Counterfeit';
+      if (coin.crustLevel <= 25 || state.god.xray) {
+        coin.attributed = true;
+        registerDiscovery(coin);
+        setLog('Full Lab Diagnostics complete: ' + coin.name + ' (' + (coin.isCounterfeit ? 'COUNTERFEIT' : coin.errorName) + ').');
+      } else {
+        setLog('Scale & XRF logged, but crust >25% still blocks visual attribution.');
+      }
+    }
+    saveState();
+    renderAll();
+  }
+
+  function handleSubmitTPG(tier) {
+    const coin = getSelectedCoin();
+    if (!coin || coin.slabbed || !coin.attributed) return;
+    const discount = 1 - getBonusMultiplier('tpg');
+    const baseFee = tier === 'express' ? 75 : 25;
+    const fee = Math.max(5, Math.round(baseFee * discount));
+    const cycles = tier === 'express' ? 1 : 3;
+    if (state.cash < fee) { setLog('Need ' + fmtMoney(fee) + ' for TPG submission.'); return; }
+    state.cash = +(state.cash - fee).toFixed(2);
+    const idx = state.tray.findIndex(function (c) { return c.id === coin.id; });
+    state.tray.splice(idx, 1);
+    state.tpgQueue.push({ id: uid(), tier: tier.toUpperCase(), cyclesLeft: cycles, coin: coin });
+    state.selectedCoinId = state.tray.length ? state.tray[0].id : null;
+    setLog('Submitted ' + coin.name + ' to TPG (' + tier.toUpperCase() + ', ' + cycles + 'd) for ' + fmtMoney(fee) + '.');
+    saveState();
+    renderAll();
+  }
+
+  function handleConsignCoin(coinId, pctMult) {
+    const idx = state.tray.findIndex(function (c) { return c.id === coinId; });
+    if (idx === -1) return;
+    const coin = state.tray[idx];
+    if (!coin.attributed) { setLog('Attribute coin before listing.'); return; }
+    if (coin.isCounterfeit && (coin.xrfScanned || coin.slabbed)) { setLog('Cannot consign known counterfeits.'); return; }
+    const book = calculateBookValue(coin);
+    const askPrice = Math.max(5, +(book * pctMult).toFixed(2));
+    state.tray.splice(idx, 1);
+    state.consignments.push({
+      id: uid(),
+      coin: coin,
+      askPrice: askPrice,
+      pctLabel: Math.round(pctMult * 100) + '%',
+      currentOffer: +(askPrice * 0.78).toFixed(2)
+    });
+    if (state.selectedCoinId === coinId) state.selectedCoinId = state.tray.length ? state.tray[0].id : null;
+    setLog('Listed ' + coin.name + ' at ' + fmtMoney(askPrice) + ' (' + Math.round(pctMult * 100) + '% book).');
+    saveState();
+    renderAll();
+  }
+
+  function handleBidSniper(aucId) {
+    const auc = state.sniperAuctions.find(function (a) { return a.id === aucId; });
+    if (!auc) return;
+    const nextBid = auc.playerLeading ? +(auc.currentBid * 1.05).toFixed(2) : +(auc.currentBid * 1.06).toFixed(2);
+    if (state.cash < nextBid) { setLog('Insufficient treasury for ' + fmtMoney(nextBid) + ' bid.'); return; }
+    if (auc.playerLeading) state.cash = +(state.cash + auc.currentBid).toFixed(2);
+    state.cash = +(state.cash - nextBid).toFixed(2);
+    auc.currentBid = nextBid;
+    auc.highBidder = 'YOU (High Bidder)';
+    auc.playerLeading = true;
+    if (auc.cyclesLeft === 1 && auc.snipeExtensions < 1) {
+      auc.cyclesLeft += 1;
+      auc.snipeExtensions += 1;
+      setLog('Snipe bid ' + fmtMoney(nextBid) + ' placed! Anti-snipe extended timer +1 cycle.');
+    } else {
+      setLog('High bid of ' + fmtMoney(nextBid) + ' placed on ' + auc.lotNum + '.');
+    }
+    saveState();
+    renderAll();
+  }
+
+  function populateGodSelects() {
+    const typeSel = document.getElementById('godCoinTypeSelect');
+    const errSel = document.getElementById('godErrorSelect');
+    document.getElementById('godXrayToggle').checked = state.god.xray;
+    document.getElementById('godSteadyToggle').checked = state.god.steadyHands;
+
+    if (typeSel && typeSel.options.length === 0) {
+      COIN_CATALOG.forEach(function (c) {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = '[' + c.era + '] ' + c.name + ' (' + fmtMoney(c.baseVal) + ')';
+        typeSel.appendChild(opt);
+      });
+    }
+    if (errSel && errSel.options.length === 0) {
+      MINT_ERRORS.forEach(function (e) {
+        const opt = document.createElement('option');
+        opt.value = e.id;
+        opt.textContent = e.name + ' (' + e.mult + 'x)';
+        errSel.appendChild(opt);
+      });
+    }
+  }
+
+  /* =========================================================================
+     VIEWPORT RENDERERS
+     ========================================================================= */
+  function renderAll() {
+    document.getElementById('cashDisplay').textContent = fmtMoney(state.cash);
+    document.getElementById('rankSubtitle').textContent = 'Cycle ' + state.cycle + ' • ' + getRankTitle();
+    document.getElementById('codexTicker').textContent = 'CODEX: ' + state.discoveredIds.length + '/' + COIN_CATALOG.length;
+    document.getElementById('tpgTicker').textContent = 'TPG: ' + state.tpgQueue.length;
+
+    const trayBadge = document.getElementById('trayBadge');
+    trayBadge.textContent = state.tray.length;
+
+    const auctionCount = state.consignments.length + state.mysteryParcels.filter(function (p) { return p.cyclesLeft === 0; }).length;
+    const aucBadge = document.getElementById('auctionBadge');
+    if (auctionCount > 0) {
+      aucBadge.style.display = 'inline-block';
+      aucBadge.textContent = auctionCount;
+    } else {
+      aucBadge.style.display = 'none';
+    }
+
+    const spotHtml = ['Au', 'Ag', 'Pt', 'Cu'].map(function (m) {
+      const unit = m === 'Cu' ? '/lb' : '/oz';
+      const d = state.spotDelta[m] || 0;
+      const cls = d > 0 ? 'spot-up' : (d < 0 ? 'spot-down' : '');
+      const arrow = d > 0 ? ('+' + d + '%') : (d < 0 ? (d + '%') : '');
+      return '<span class="spot-item"><span>' + m + '</span>$' + state.spot[m].toFixed(2) + unit + ' <strong class="' + cls + '">' + arrow + '</strong></span>';
+    }).join('');
+    document.getElementById('spotTicker').innerHTML = spotHtml;
+
+    renderMain();
+  }
+
+  function renderMain() {
+    const vp = document.getElementById('mainViewport');
+    if (!vp) return;
+    if (state.activeTab === 'sourcing') vp.innerHTML = renderSourcingTab();
+    else if (state.activeTab === 'bench') vp.innerHTML = renderBenchTab();
+    else if (state.activeTab === 'auctions') vp.innerHTML = renderAuctionsTab();
+    else if (state.activeTab === 'codex') vp.innerHTML = renderCodexTab();
+    else if (state.activeTab === 'manual') vp.innerHTML = renderManualTab();
+  }
+
+  function renderSourcingTab() {
+    const hoardsHtml = state.hoardLots.length
+      ? state.hoardLots.map(function (lot) {
+        const xrayPreview = state.god.xray
+          ? '<div class="xray-box">X-RAY: ' + lot.coins.map(function (c) {
+            return c.name + ' [' + gradeLabel(c.grade) + (c.errorId !== 'none' ? ' • ' + c.errorName : '') + (c.isCounterfeit ? ' • FAKE' : '') + ']';
+          }).join(' | ') + '</div>'
+          : '';
+        return '<div class="card">' +
+          '<div class="card-header">' +
+            '<div><div class="card-title">' + lot.title + '</div>' +
+            '<div class="card-meta">' + lot.eraLabel + ' • ' + lot.count + ' Uncleaned Coins • Gross ' + lot.grossWeight + 'g</div></div>' +
+            '<span class="pill pill-cyan">' + fmtMoney(lot.price) + '</span>' +
+          '</div>' +
+          '<div class="pill-row"><span class="pill pill-amber">' + lot.crustProfile + '</span><span class="pill">Unattributed Lot</span></div>' +
+          xrayPreview +
+          '<button type="button" class="btn btn-primary btn-block" style="margin-top:8px;" ' + (state.cash < lot.price ? 'disabled' : '') + ' data-action="buy-hoard" data-id="' + lot.id + '">Acquire Hoard (' + fmtMoney(lot.price) + ')</button>' +
+        '</div>';
+      }).join('')
+      : '<div class="empty-state">All current hoards acquired. Advance +1 Day Cycle for new shipments.</div>';
+
+    const clearanceHtml = state.clearanceLots.length
+      ? state.clearanceLots.map(function (lot) {
+        const c = lot.coin;
+        const title = (c.attributed || state.god.xray) ? c.name : ('Unattributed ' + c.metal + ' Planchet (' + c.actualWeight + 'g)');
+        const xrayPreview = state.god.xray
+          ? '<div class="xray-box">X-RAY: ' + c.name + ' • ' + gradeLabel(c.grade) + ' • ' + c.errorName + (c.isCounterfeit ? ' • FAKE' : '') + ' (Est: ' + fmtMoney(calculateBookValue(c)) + ')</div>'
+          : '';
+        return '<div class="card">' +
+          '<div class="card-header">' +
+            '<div><div class="card-title">' + title + '</div>' +
+            '<div class="card-meta">' + lot.sourceLabel + ' • Crust: ' + c.crustLevel + '%</div></div>' +
+            '<span class="pill pill-emerald">' + lot.discountPct + '% OFF</span>' +
+          '</div>' +
+          '<div class="pill-row"><span class="pill">' + c.actualWeight + 'g / ' + c.actualDiam + 'mm</span><span class="pill">' + (c.attributed ? gradeLabel(c.grade) : 'Raw Unchecked') + '</span></div>' +
+          xrayPreview +
+          '<button type="button" class="btn btn-emerald btn-block" style="margin-top:8px;" ' + (state.cash < lot.salePrice ? 'disabled' : '') + ' data-action="buy-clearance" data-id="' + lot.id + '">Buy Clearance Lot (' + fmtMoney(lot.salePrice) + ')</button>' +
+        '</div>';
+      }).join('')
+      : '<div class="empty-state">Clearance bins cleared out. Advance +1 Day Cycle for fresh estate liquidations.</div>';
+
+    const meltableCoins = state.tray.filter(function (c) { return !c.slabbed; });
+    const meltHtml = meltableCoins.length
+      ? meltableCoins.slice(0, 10).map(function (c) {
+        const melt = calculateMeltValue(c);
+        const label = (c.attributed || state.god.xray) ? c.name : ('Uncleaned ' + c.metal + ' Coin (' + c.actualWeight + 'g)');
+        return '<div class="tray-item" style="cursor:default;">' +
+          '<div style="min-width:0;"><div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + label + '</div>' +
+          '<div class="card-meta">' + c.metal + ' • ' + c.actualWeight + 'g • ' + (c.detailsFlag ? c.detailsFlag : (c.attributed ? gradeLabel(c.grade) : 'Raw')) + '</div></div>' +
+          '<button type="button" class="btn btn-amber btn-sm" data-action="melt-coin" data-id="' + c.id + '">Melt ' + fmtMoney(melt) + '</button>' +
+        '</div>';
+      }).join('')
+      : '<div class="empty-state">No unslabbed coins in tray to melt.</div>';
+
+    return '<div class="grid-2">' +
+      '<div><div class="section-header"><h2 class="section-title">Uncleaned Bulk Hoards</h2><span class="pill">High-Upside Matrix Lots</span></div>' + hoardsHtml + '</div>' +
+      '<div><div class="section-header"><h2 class="section-title">Distressed Clearance (33%–99% Off)</h2><span class="pill pill-emerald">Cherry-Pick Bins</span></div>' + clearanceHtml +
+      '<div class="section-header" style="margin-top:16px;"><h2 class="section-title">Bullion Refinery & Melt Desk</h2><span class="pill pill-amber">Instant Liquidity</span></div>' + meltHtml + '</div>' +
+    '</div>';
+  }
+
+  function renderBenchTab() {
+    const filteredTray = state.tray.filter(function (c) {
+      if (state.trayFilter === 'dirty') return c.crustLevel > 0 || c.bronzeDisease;
+      if (state.trayFilter === 'unattr') return !c.attributed;
+      if (state.trayFilter === 'slabbed') return c.slabbed;
+      return true;
+    });
+
+    const selected = getSelectedCoin();
+
+    const trayListHtml = filteredTray.length
+      ? filteredTray.map(function (c) {
+        const isSel = selected && selected.id === c.id;
+        const title = (c.attributed || state.god.xray) ? c.name : ('Mystery ' + c.metal + ' Coin (' + c.actualWeight + 'g)');
+        const est = calculateBookValue(c);
+        return '<div class="tray-item ' + (isSel ? 'selected' : '') + '" data-action="select-coin" data-id="' + c.id + '">' +
+          '<div style="min-width:0;">' +
+            '<div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + title + '</div>' +
+            '<div class="card-meta">' +
+              (c.slabbed ? ('<span style="color:var(--accent-emerald);">' + c.slabGradeText + '</span>') : ('Crust: ' + c.crustLevel + '% • ' + (c.attributed ? gradeLabel(c.grade) : 'Unattributed'))) +
+              (c.bronzeDisease ? ' • <span style="color:#fbbf24;">BRONZE DISEASE</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div style="text-align:right;flex-shrink:0;">' +
+            '<div style="font-family:var(--font-mono);font-weight:700;color:var(--accent-cyan);font-size:12px;">' + fmtMoney(est) + '</div>' +
+            '<div style="font-size:10px;color:var(--text-muted);">' + c.metal + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('')
+      : '<div class="empty-state">No coins match this tray filter.</div>';
+
+    let workstationHtml = '';
+    if (!selected) {
+      workstationHtml = '<div class="empty-state">Your Bench Tray is empty. Visit SOURCE to acquire uncleaned hoards or clearance lots.</div>';
+    } else {
+      const canSeeIdentity = selected.attributed || state.god.xray;
+      const estVal = calculateBookValue(selected);
+      const tpgDisc = 1 - getBonusMultiplier('tpg');
+      const econFee = Math.max(5, Math.round(25 * tpgDisc));
+      const exprFee = Math.max(5, Math.round(75 * tpgDisc));
+
+      workstationHtml = '<div class="card highlight">' +
+        '<div class="card-header">' +
+          '<div><div class="card-title">' + (canSeeIdentity ? selected.name : ('Unidentified ' + selected.era + ' Specimen')) + '</div>' +
+          '<div class="card-meta">' + (canSeeIdentity ? (selected.ruler + ' • Mint: ' + selected.mint) : 'Clean below 25% crust and run Attribution Loupe to identify') + '</div></div>' +
+          '<span class="pill pill-cyan">Est: ' + fmtMoney(estVal) + '</span>' +
+        '</div>' +
+        '<div class="pill-row">' +
+          '<span class="pill">' + selected.era + '</span>' +
+          '<span class="pill">' + selected.metal + '</span>' +
+          (selected.slabbed ? ('<span class="pill pill-emerald">SLABBED: ' + selected.slabGradeText + '</span>') : '') +
+          (selected.detailsFlag ? ('<span class="pill pill-bronze">' + selected.detailsFlag + '</span>') : '') +
+          (selected.bronzeDisease ? '<span class="pill pill-amber">ACTIVE BRONZE DISEASE</span>' : '') +
+          ((canSeeIdentity && selected.errorId !== 'none') ? ('<span class="pill pill-purple">' + selected.errorName + '</span>') : '') +
+        '</div>' +
+        (state.god.xray ? ('<div class="xray-box">X-RAY TELEMETRY: ' + selected.name + ' | True Grade: ' + gradeLabel(selected.grade) + ' (' + selected.grade + ') | Error: ' + selected.errorName + ' | Genuine: ' + (selected.isCounterfeit ? 'NO (COUNTERFEIT)' : 'YES') + '</div>') : '') +
+        '<div style="margin-top:10px;">' +
+          '<div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;">' +
+            '<span>Surface Encrustation (' + selected.crustType + ')</span><span>' + selected.crustLevel + '%</span>' +
+          '</div>' +
+          '<div class="progress-wrap"><div class="progress-fill ' + (selected.crustLevel > 25 ? 'amber' : 'emerald') + '" style="width:' + selected.crustLevel + '%"></div></div>' +
+        '</div>' +
+        '<table class="spec-table">' +
+          '<tr><td>Surface & Toning</td><td>' + selected.toning + '</td></tr>' +
+          '<tr><td>0.01g Scale & Caliper</td><td>' + ((selected.weighed || state.god.xray) ? (selected.actualWeight + 'g (Std ' + selected.stdWeight + 'g) • ' + selected.actualDiam + 'mm') : 'Not Measured') + '</td></tr>' +
+          '<tr><td>XRF Alloy Analysis</td><td>' + ((selected.xrfScanned || state.god.xray) ? ((selected.measuredPurity * 100).toFixed(1) + '% ' + selected.metal + (selected.isCounterfeit ? ' (CORE ANOMALY!)' : ' (Verified)')) : 'Not Scanned') + '</td></tr>' +
+          '<tr><td>Die Variety / Error</td><td>' + (canSeeIdentity ? selected.errorName : 'Obscured') + '</td></tr>' +
+          '<tr><td>Bullion Melt Floor</td><td>' + fmtMoney(calculateMeltValue(selected)) + '</td></tr>' +
+        '</table>' +
+        '<div style="margin-top:12px;font-family:var(--font-mono);font-size:11px;color:var(--text-silver);text-transform:uppercase;">1. Conservation Bench (Target &le; 25% Crust)</div>' +
+        '<div class="btn-grid">' +
+          '<button type="button" class="btn btn-primary btn-sm" ' + (selected.slabbed || selected.crustLevel === 0 ? 'disabled' : '') + ' data-action="clean-coin" data-method="bamboo">Bamboo Pick (-20% • Safe)</button>' +
+          '<button type="button" class="btn btn-emerald btn-sm" ' + (selected.slabbed ? 'disabled' : '') + ' data-action="clean-coin" data-method="sesqui">Sesquicarbonate (Cure BD)</button>' +
+          '<button type="button" class="btn btn-amber btn-sm" ' + (selected.slabbed || selected.crustLevel === 0 ? 'disabled' : '') + ' data-action="clean-coin" data-method="needle">Micro-Needle (-45% • Risk)</button>' +
+          '<button type="button" class="btn btn-sm" ' + (selected.slabbed || selected.crustLevel === 0 ? 'disabled' : '') + ' data-action="clean-coin" data-method="electrolysis">Electrolysis (-100% • Strip)</button>' +
+        '</div>' +
+        '<div style="margin-top:14px;font-family:var(--font-mono);font-size:11px;color:var(--text-silver);text-transform:uppercase;">2. Forensics & Attribution Lab</div>' +
+        '<div class="btn-grid">' +
+          '<button type="button" class="btn btn-sm" data-action="run-lab" data-tool="scale">0.01g Scale & Caliper</button>' +
+          '<button type="button" class="btn btn-sm" data-action="run-lab" data-tool="xrf">XRF Alloy Scan</button>' +
+          '<button type="button" class="btn btn-primary btn-sm" data-action="run-lab" data-tool="attribute">Loupe Attribution</button>' +
+          '<button type="button" class="btn btn-emerald btn-sm" data-action="run-lab" data-tool="all">Run Full Lab Suite</button>' +
+        '</div>' +
+        '<div style="margin-top:14px;font-family:var(--font-mono);font-size:11px;color:var(--text-silver);text-transform:uppercase;">3. TPG Slabbing & Disposition</div>' +
+        '<div class="btn-grid">' +
+          '<button type="button" class="btn btn-sm" ' + (selected.slabbed || !selected.attributed || state.cash < econFee ? 'disabled' : '') + ' data-action="submit-tpg" data-tier="economy">TPG Economy ($' + econFee + ' • 3d)</button>' +
+          '<button type="button" class="btn btn-primary btn-sm" ' + (selected.slabbed || !selected.attributed || state.cash < exprFee ? 'disabled' : '') + ' data-action="submit-tpg" data-tier="express">TPG Express ($' + exprFee + ' • 1d)</button>' +
+          '<button type="button" class="btn btn-emerald btn-sm" ' + (!selected.attributed ? 'disabled' : '') + ' data-action="consign-coin" data-id="' + selected.id + '" data-pct="0.85">Consign Wall (85% Book)</button>' +
+          '<button type="button" class="btn btn-amber btn-sm" ' + (selected.slabbed ? 'disabled' : '') + ' data-action="melt-coin" data-id="' + selected.id + '">Melt Bullion (' + fmtMoney(calculateMeltValue(selected)) + ')</button>' +
+        '</div>' +
+      '</div>';
+    }
+
+    const tpgQueueHtml = state.tpgQueue.length
+      ? '<div class="card" style="margin-top:12px;"><div class="card-title" style="font-size:12px;font-family:var(--font-mono);margin-bottom:6px;">ACTIVE TPG SUBMISSIONS (' + state.tpgQueue.length + ')</div>' +
+        state.tpgQueue.map(function (q) {
+          return '<div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;padding:4px 0;border-bottom:1px solid var(--border-subtle);"><span>' + q.coin.name + ' (' + q.tier + ')</span><span style="color:var(--accent-cyan);">' + q.cyclesLeft + ' cycle(s) left</span></div>';
+        }).join('') + '</div>'
+      : '';
+
+    return '<div class="section-header"><h2 class="section-title">Conservation Bench & Attribution Lab</h2><button type="button" class="btn btn-emerald btn-sm" data-action="batch-clean">Batch Safe-Clean Tray</button></div>' +
+      '<div class="sub-tabs">' +
+        '<button type="button" class="sub-tab ' + (state.trayFilter === 'all' ? 'active' : '') + '" data-action="set-tray-filter" data-filter="all">All Tray (' + state.tray.length + ')</button>' +
+        '<button type="button" class="sub-tab ' + (state.trayFilter === 'dirty' ? 'active' : '') + '" data-action="set-tray-filter" data-filter="dirty">Needs Cleaning</button>' +
+        '<button type="button" class="sub-tab ' + (state.trayFilter === 'unattr' ? 'active' : '') + '" data-action="set-tray-filter" data-filter="unattr">Unattributed</button>' +
+        '<button type="button" class="sub-tab ' + (state.trayFilter === 'slabbed' ? 'active' : '') + '" data-action="set-tray-filter" data-filter="slabbed">TPG Slabbed</button>' +
+      '</div>' +
+      '<div class="bench-split"><div>' + trayListHtml + tpgQueueHtml + '</div><div>' + workstationHtml + '</div></div>';
+  }
+
+  function renderAuctionsTab() {
+    const sub = state.auctionSubTab;
+    let laneHtml = '';
+
+    if (sub === 'consignment') {
+      const readyToList = state.tray.filter(function (c) { return c.attributed && !(c.isCounterfeit && (c.xrfScanned || c.slabbed)); });
+      const activeHtml = state.consignments.length
+        ? state.consignments.map(function (l) {
+          return '<div class="card">' +
+            '<div class="card-header"><div><div class="card-title">' + l.coin.name + '</div><div class="card-meta">' + (l.coin.slabbed ? l.coin.slabGradeText : gradeLabel(l.coin.grade)) + ' • Ask Tier: ' + l.pctLabel + ' of Book</div></div><span class="pill pill-cyan">Ask: ' + fmtMoney(l.askPrice) + '</span></div>' +
+            '<div class="pill-row"><span class="pill pill-emerald">Standing Offer: ' + fmtMoney(l.currentOffer) + '</span>' + (l.coin.errorId !== 'none' ? ('<span class="pill pill-purple">' + l.coin.errorName + '</span>') : '') + '</div>' +
+            '<div class="btn-grid"><button type="button" class="btn btn-emerald btn-sm" data-action="accept-offer" data-id="' + l.id + '">Accept Offer (' + fmtMoney(l.currentOffer) + ')</button><button type="button" class="btn btn-sm" data-action="cancel-consign" data-id="' + l.id + '">Pull to Tray</button></div>' +
+          '</div>';
+        }).join('')
+        : '<div class="empty-state">No coins currently listed on your Consignment Wall.</div>';
+
+      const listableHtml = readyToList.length
+        ? readyToList.map(function (c) {
+          const book = calculateBookValue(c);
+          return '<div class="card">' +
+            '<div class="card-header"><div><div class="card-title">' + c.name + '</div><div class="card-meta">' + (c.slabbed ? c.slabGradeText : gradeLabel(c.grade)) + ' • Book Est: ' + fmtMoney(book) + '</div></div></div>' +
+            '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;">' +
+              '<button type="button" class="btn btn-emerald btn-sm" data-action="consign-coin" data-id="' + c.id + '" data-pct="0.85">85% (' + fmtMoney(book * 0.85) + ')</button>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-action="consign-coin" data-id="' + c.id + '" data-pct="1.00">100% (' + fmtMoney(book) + ')</button>' +
+              '<button type="button" class="btn btn-amber btn-sm" data-action="consign-coin" data-id="' + c.id + '" data-pct="1.15">115% (' + fmtMoney(book * 1.15) + ')</button>' +
+            '</div>' +
+          '</div>';
+        }).join('')
+        : '<div class="empty-state">Attribute coins on your Bench to list them on your Consignment Wall.</div>';
+
+      laneHtml = '<div class="grid-2">' +
+        '<div><div class="section-header"><h3 class="section-title">Active Consignment Wall (' + state.consignments.length + ')</h3></div>' + activeHtml + '</div>' +
+        '<div><div class="section-header"><h3 class="section-title">Ready From Tray (' + readyToList.length + ')</h3></div>' + listableHtml + '</div>' +
+      '</div>';
+    } else if (sub === 'sniper') {
+      laneHtml = '<div class="section-header"><h3 class="section-title">Live Bargain Sniper Floor (Anti-Snipe Active)</h3><span class="pill pill-amber">Bids Escrow Until Close</span></div>' +
+        '<div class="grid-2">' +
+        state.sniperAuctions.map(function (auc) {
+          const c = auc.coin;
+          const title = (c.attributed || state.god.xray) ? c.name : ('Unattributed ' + c.era + ' ' + c.metal + ' Lot (' + c.actualWeight + 'g)');
+          const nextBid = auc.playerLeading ? +(auc.currentBid * 1.05).toFixed(2) : +(auc.currentBid * 1.06).toFixed(2);
+          const xrayPreview = state.god.xray
+            ? '<div class="xray-box">X-RAY: ' + c.name + ' • ' + gradeLabel(c.grade) + ' • ' + c.errorName + (c.isCounterfeit ? ' • FAKE' : '') + ' (Est: ' + fmtMoney(calculateBookValue(c)) + ')</div>'
+            : '';
+          return '<div class="card ' + (auc.playerLeading ? 'highlight' : '') + '">' +
+            '<div class="card-header"><div><div class="card-title">' + auc.lotNum + ': ' + title + '</div><div class="card-meta">Leader: ' + auc.highBidder + ' • Closes in ' + auc.cyclesLeft + ' cycle(s)</div></div><span class="pill ' + (auc.playerLeading ? 'pill-emerald' : 'pill-cyan') + '">' + fmtMoney(auc.currentBid) + '</span></div>' +
+            '<div class="pill-row"><span class="pill">' + (c.slabbed ? c.slabGradeText : (c.attributed ? gradeLabel(c.grade) : ('Crust ' + c.crustLevel + '%'))) + '</span><span class="pill">' + c.actualWeight + 'g</span>' + (auc.snipeExtensions > 0 ? '<span class="pill pill-amber">ANTI-SNIPE EXTENDED</span>' : '') + '</div>' +
+            xrayPreview +
+            '<button type="button" class="btn ' + (auc.playerLeading ? 'btn-emerald' : 'btn-primary') + ' btn-block" style="margin-top:8px;" ' + (state.cash < nextBid ? 'disabled' : '') + ' data-action="bid-sniper" data-id="' + auc.id + '">' +
+              (auc.playerLeading ? ('Raise Bid (' + fmtMoney(nextBid) + ')') : ('Place Snipe Bid (' + fmtMoney(nextBid) + ')')) +
+            '</button>' +
+          '</div>';
+        }).join('') +
+        '</div>';
+    } else if (sub === 'exchange') {
+      const eligible = state.tray.filter(function (c) { return c.attributed && !c.isCounterfeit; });
+      const parcelsHtml = state.mysteryParcels.length
+        ? state.mysteryParcels.map(function (p) {
+          return '<div class="card highlight">' +
+            '<div class="card-header"><div><div class="card-title">Mystery Return Parcel (For: ' + p.sentName + ')</div><div class="card-meta">Sent Value Tier: ' + fmtMoney(p.sentValue) + '</div></div><span class="pill ' + (p.cyclesLeft === 0 ? 'pill-emerald' : 'pill-amber') + '">' + (p.cyclesLeft === 0 ? 'READY TO OPEN' : ('In Transit (' + p.cyclesLeft + 'd)')) + '</span></div>' +
+            '<button type="button" class="btn btn-emerald btn-block" style="margin-top:8px;" ' + (p.cyclesLeft > 0 ? 'disabled' : '') + ' data-action="open-mystery" data-id="' + p.id + '">' +
+              (p.cyclesLeft === 0 ? 'Unseal Mystery Exchange Parcel' : 'Awaiting Return Courier...') +
+            '</button>' +
+          '</div>';
+        }).join('')
+        : '<div class="empty-state">No Mystery Exchange parcels in transit.</div>';
+
+      const sendHtml = eligible.length
+        ? eligible.map(function (c) {
+          return '<div class="tray-item" style="cursor:default;">' +
+            '<div style="min-width:0;"><div style="font-weight:700;font-size:13px;">' + c.name + '</div><div class="card-meta">' + (c.slabbed ? c.slabGradeText : gradeLabel(c.grade)) + ' • Est: ' + fmtMoney(calculateBookValue(c)) + '</div></div>' +
+            '<button type="button" class="btn btn-purple btn-sm" data-action="send-mystery" data-id="' + c.id + '">Ship Swap</button>' +
+          '</div>';
+        }).join('')
+        : '<div class="empty-state">Attribute authentic coins in your Tray to enter the Mystery Collector Exchange.</div>';
+
+      laneHtml = '<div class="grid-2">' +
+        '<div><div class="section-header"><h3 class="section-title">Inbound Exchange Parcels</h3></div>' + parcelsHtml + '</div>' +
+        '<div><div class="section-header"><h3 class="section-title">Ship Duplicate For Blind Trade</h3></div>' + sendHtml + '</div>' +
+      '</div>';
+    }
+
+    return '<div class="section-header"><h2 class="section-title">Multi-Lane Auction House & Exchange</h2><span class="pill pill-emerald">Consign Bonus: +' + Math.round(getBonusMultiplier('consign') * 100) + '%</span></div>' +
+      '<div class="sub-tabs">' +
+        '<button type="button" class="sub-tab ' + (sub === 'consignment' ? 'active' : '') + '" data-action="switch-auction-sub" data-sub="consignment">Personal Consignment Wall (' + state.consignments.length + ')</button>' +
+        '<button type="button" class="sub-tab ' + (sub === 'sniper' ? 'active' : '') + '" data-action="switch-auction-sub" data-sub="sniper">Bargain Sniper Floor (' + state.sniperAuctions.length + ')</button>' +
+        '<button type="button" class="sub-tab ' + (sub === 'exchange' ? 'active' : '') + '" data-action="switch-auction-sub" data-sub="exchange">Mystery Exchange (' + state.mysteryParcels.length + ')</button>' +
+      '</div>' + laneHtml;
+  }
+
+  function renderCodexTab() {
+    const setsHtml = REGISTRY_SETS.map(function (set) {
+      const members = COIN_CATALOG.filter(function (c) { return c.set === set.id; });
+      const foundCount = members.filter(function (m) { return state.discoveredIds.indexOf(m.id) !== -1; }).length;
+      const pct = Math.round((foundCount / members.length) * 100);
+      const complete = foundCount === members.length;
+      return '<div class="card ' + (complete ? 'highlight' : '') + '">' +
+        '<div class="card-header"><div><div class="card-title">' + set.title + '</div><div class="card-meta">' + set.desc + '</div></div><span class="pill ' + (complete ? 'pill-emerald' : 'pill-cyan') + '">' + foundCount + '/' + members.length + '</span></div>' +
+        '<div class="progress-wrap"><div class="progress-fill ' + (complete ? 'emerald' : '') + '" style="width:' + pct + '%"></div></div>' +
+        '<div class="pill-row"><span class="pill ' + (complete ? 'pill-emerald' : '') + '">Perk: ' + set.bonusDesc + (complete ? ' (ACTIVE)' : '') + '</span></div>' +
+        '<div style="font-size:11px;color:var(--text-silver);margin-top:6px;">' +
+          members.map(function (m) {
+            return state.discoveredIds.indexOf(m.id) !== -1
+              ? ('<span style="color:var(--accent-emerald);">✓ ' + m.name + '</span>')
+              : '<span style="color:var(--text-muted);">○ Undiscovered</span>';
+          }).join(' • ') +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    const eras = ['ALL', 'Roman', 'Greek', 'Shipwreck', 'Medieval', 'US Classic', 'World'];
+    const eraTabsHtml = eras.map(function (er) {
+      return '<button type="button" class="sub-tab ' + (state.codexEraFilter === er ? 'active' : '') + '" data-action="set-codex-filter" data-era="' + er + '">' + er + '</button>';
+    }).join('');
+
+    const filteredCatalog = COIN_CATALOG.filter(function (c) {
+      return state.codexEraFilter === 'ALL' || c.era === state.codexEraFilter;
+    });
+
+    const catalogHtml = filteredCatalog.map(function (c) {
+      const found = state.discoveredIds.indexOf(c.id) !== -1;
+      return '<div class="tray-item" style="cursor:default;opacity:' + (found ? 1 : 0.58) + ';">' +
+        '<div><div style="font-weight:700;font-size:13px;">' + (found ? c.name : ('??? Undiscovered ' + c.era + ' Issue')) + '</div>' +
+        '<div class="card-meta">' + c.era + ' • ' + c.metal + ' • Std ' + c.weight + 'g • ' + '★'.repeat(c.rarity) + '</div></div>' +
+        '<span class="pill ' + (found ? 'pill-emerald' : '') + '">' + (found ? fmtMoney(c.baseVal) : 'LOCKED') + '</span>' +
+      '</div>';
+    }).join('');
+
+    return '<div class="section-header"><h2 class="section-title">Numismatic Codex & Registry Sets</h2><span class="pill pill-cyan">Discovered: ' + state.discoveredIds.length + ' / ' + COIN_CATALOG.length + '</span></div>' +
+      '<div class="grid-2">' +
+        '<div><div class="section-header"><h3 class="section-title">Registry Sets & Permanent Perks</h3></div>' + setsHtml + '</div>' +
+        '<div><div class="section-header"><h3 class="section-title">100-Coin Master Catalog</h3></div><div class="sub-tabs">' + eraTabsHtml + '</div>' + catalogHtml + '</div>' +
+      '</div>';
+  }
+
+  function renderManualTab() {
+    return '<div class="grid-2">' +
+      '<div>' +
+        '<div class="section-header"><h2 class="section-title">Numismatist\'s Field Manual</h2></div>' +
+        '<div class="card"><div class="card-title">1. Conservation Chemistry</div>' +
+          '<p style="font-size:13px;color:var(--text-silver);margin:6px 0;">Uncleaned finds must be reduced to <strong>25% crust or lower</strong> before Loupe Attribution can verify legends and mint marks.</p>' +
+          '<ul style="margin:6px 0;padding-left:18px;font-size:12px;color:var(--text-silver);">' +
+            '<li><strong>Bamboo Pick & Distilled Water:</strong> Removes 20% crust with 0% scratch risk and preserves natural cabinet patina.</li>' +
+            '<li><strong>Sodium Sesquicarbonate Bath:</strong> Halts active powdery green <em>Bronze Disease</em> on copper/bronze coins before each cycle deducts grade points.</li>' +
+            '<li><strong>Steel Micro-Needle:</strong> Strips 45% crust rapidly, with a 13% slip risk that leaves hairlines (<em>Details — Harshly Cleaned</em>).</li>' +
+            '<li><strong>Electrolysis Tank:</strong> Strips 100% heavy shipwreck crust immediately, leaving porous stripped surfaces (<em>Details — Electrolysis Porous</em>).</li>' +
+          '</ul>' +
+        '</div>' +
+        '<div class="card"><div class="card-title">2. Forensics, XRF & Counterfeit Detection</div>' +
+          '<p style="font-size:13px;color:var(--text-silver);margin:6px 0;">Roughly 8% of uncleaned hoards and estate lots contain contemporary plated <em>fourrées</em> or cast fakes.</p>' +
+          '<ul style="margin:6px 0;padding-left:18px;font-size:12px;color:var(--text-silver);">' +
+            '<li><strong>0.01g Scale & Caliper:</strong> Underweight coins with normal diameter indicate base-metal counterfeit cores; slight weight loss with a crescent edge signals a genuine <em>Curved Clipped Planchet</em> error.</li>' +
+            '<li><strong>XRF Alloy Analyzer:</strong> Non-destructive spectrometer confirming exact metal purity. Submitting a fake to TPG returns a <em>Bodybagged</em> slab.</li>' +
+          '</ul>' +
+        '</div>' +
+        '<div class="card"><div class="card-title">3. Multi-Lane Auction Strategy</div>' +
+          '<ul style="margin:6px 0;padding-left:18px;font-size:12px;color:var(--text-silver);">' +
+            '<li><strong>Personal Consignment Wall:</strong> List attributed/slabbed coins starting at <strong>85% of book value</strong> for fast turnover, or 100%–115% for top collector offers.</li>' +
+            '<li><strong>Bargain Sniper Floor:</strong> Timed auctions with escrowed bids and anti-snipe +1 cycle extensions on final-day bids.</li>' +
+            '<li><strong>Mystery Collector Exchange:</strong> Ship any duplicate authentic coin to receive a blind return parcel from another era on the next cycle.</li>' +
+          '</ul>' +
+        '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div class="section-header"><h2 class="section-title">Save Backup & JSON Ledger</h2></div>' +
+        '<div class="card"><div class="card-title">Session Telemetry</div>' +
+          '<table class="spec-table">' +
+            '<tr><td>Current Day Cycle</td><td>' + state.cycle + '</td></tr>' +
+            '<tr><td>Coins Conserved</td><td>' + state.stats.coinsCleaned + '</td></tr>' +
+            '<tr><td>TPG Slabs Graded</td><td>' + state.stats.coinsSlabbed + '</td></tr>' +
+            '<tr><td>Counterfeits Flagged</td><td>' + state.stats.fakesCaught + '</td></tr>' +
+            '<tr><td>Lifetime Consignment Sales</td><td>' + fmtMoney(state.stats.totalSales) + '</td></tr>' +
+          '</table>' +
+        '</div>' +
+        '<div class="card"><div class="card-title">Export / Import JSON Save</div>' +
+          '<p style="font-size:12px;color:var(--text-silver);margin:6px 0;">Progress auto-saves automatically. Export JSON below to back up or transfer between devices.</p>' +
+          '<div class="btn-grid" style="margin-bottom:8px;">' +
+            '<button type="button" class="btn btn-primary btn-sm" data-action="export-save">Export & Copy JSON</button>' +
+            '<button type="button" class="btn btn-emerald btn-sm" data-action="import-save">Import Pasted JSON</button>' +
+          '</div>' +
+          '<textarea id="saveJsonArea" rows="6" placeholder="Paste exported JSON save string here to restore..."></textarea>' +
+          '<button type="button" class="btn btn-amber btn-block" style="margin-top:12px;" data-action="hard-reset">Hard Reset Save (Start Fresh Cycle 1)</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* =========================================================================
+     INITIAL BOOT
+     ========================================================================= */
+  renderAll();
+})();
+</script>
+</body>
+</html>
