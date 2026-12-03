@@ -56,6 +56,7 @@
       border-radius: 6px;
       padding: 8px 10px;
       outline: none;
+      width: 100%;
     }
 
     select:focus, input:focus, textarea:focus {
@@ -73,7 +74,7 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
       background-color: var(--bg-obsidian);
       border-left: 1px solid var(--border-subtle);
@@ -365,7 +366,7 @@
     }
 
     .item-meta {
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--text-silver);
       line-height: 1.45;
     }
@@ -511,7 +512,7 @@
     .god-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 6, 10, 0.76);
+      background: rgba(4, 6, 10, 0.78);
       z-index: 90;
       display: none;
     }
@@ -525,7 +526,7 @@
       top: 0;
       right: 0;
       bottom: 0;
-      width: min(440px, 94vw);
+      width: min(470px, 95vw);
       background-color: var(--bg-card);
       border-left: 1px solid var(--accent-purple);
       z-index: 100;
@@ -584,9 +585,12 @@
       gap: 8px;
     }
 
-    @media (min-width: 480px) {
+    @media (min-width: 440px) {
       .form-grid-2 {
         grid-template-columns: 1fr 1fr;
+      }
+      .form-grid-3 {
+        grid-template-columns: 1fr 1fr 1fr;
       }
     }
 
@@ -596,6 +600,17 @@
       gap: 4px;
       font-size: 11px;
       color: var(--text-silver);
+    }
+
+    .god-mini-lot {
+      background-color: var(--bg-obsidian);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .text-cyan { color: var(--accent-cyan); }
@@ -610,7 +625,7 @@
     <!-- Fixed Top Header -->
     <header class="top-header" id="top-header"></header>
 
-    <!-- Bullion Spot Ticker -->
+    <!-- Live Bullion Spot Ticker -->
     <div class="spot-ticker" id="spot-ticker"></div>
 
     <!-- Status Log Banner -->
@@ -661,7 +676,7 @@
         }
       };
 
-      const STORAGE_KEY = 'NUMISMA_LEDGER_SAVE_V3';
+      const STORAGE_KEY = 'NUMISMA_LEDGER_200_SAVE_V1';
 
       /* =========================================================================
          2. CURRENCY & NUMBER FORMATTING
@@ -678,7 +693,7 @@
       }
 
       function escapeHtml(str) {
-        return String(str)
+        return String(str == null ? '' : str)
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
@@ -686,121 +701,221 @@
       }
 
       /* =========================================================================
-         3. 100-COIN MASTER CATALOG (6 HISTORICAL & BULLION ERAS)
+         3. 200-COIN MASTER CATALOG ACROSS 6 ERAS
          ========================================================================= */
       // Format: [templateId, era, name, ruler, mint, metal, stdPurity, stdWeight(g), stdDiam(mm), baseVal($), rarity(1-5)]
       const RAW_CATALOG = [
-        // --- ROMAN (20 COINS) ---
-        ['ROM-01', 'Roman', 'Anonymous Bellona Didrachm', 'Roman Republic', 'Rome', 'Ag', 0.96, 6.65, 20.5, 420, 3],
-        ['ROM-02', 'Roman', 'Brutus Eid Mar Denarius', 'Marcus Junius Brutus', 'Military Mint in Thrace', 'Ag', 0.95, 3.75, 19.0, 48000, 5],
-        ['ROM-03', 'Roman', 'Mark Antony Legionary Denarius', 'Mark Antony', 'Patrae', 'Ag', 0.88, 3.55, 18.0, 260, 2],
-        ['ROM-04', 'Roman', 'Augustus Gaius & Lucius Denarius', 'Augustus', 'Lugdunum', 'Ag', 0.97, 3.80, 19.2, 540, 2],
-        ['ROM-05', 'Roman', 'Tiberius Tribute Penny Denarius', 'Tiberius', 'Lugdunum', 'Ag', 0.97, 3.78, 18.8, 680, 2],
-        ['ROM-06', 'Roman', 'Caligula Adlocutio Sestertius', 'Gaius (Caligula)', 'Rome', 'Cu', 0.82, 27.40, 35.0, 3200, 4],
-        ['ROM-07', 'Roman', 'Claudius Triumphal Arch Aureus', 'Claudius', 'Rome', 'Au', 0.99, 7.72, 19.5, 9500, 4],
-        ['ROM-08', 'Roman', 'Nero Temple of Janus Sestertius', 'Nero', 'Rome', 'Cu', 0.83, 26.80, 34.5, 1450, 3],
-        ['ROM-09', 'Roman', 'Vespasian Judaea Capta Sestertius', 'Vespasian', 'Rome', 'Cu', 0.84, 26.20, 34.0, 1850, 3],
-        ['ROM-10', 'Roman', 'Titus Colosseum Inauguration Sestertius', 'Titus', 'Rome', 'Cu', 0.84, 26.50, 34.8, 16500, 5],
-        ['ROM-11', 'Roman', 'Trajan Column Denarius', 'Trajan', 'Rome', 'Ag', 0.91, 3.35, 18.5, 290, 2],
-        ['ROM-12', 'Roman', 'Hadrian Restitutor Hispaniae Aureus', 'Hadrian', 'Rome', 'Au', 0.99, 7.28, 19.4, 7800, 4],
-        ['ROM-13', 'Roman', 'Antoninus Pius Pietas Sestertius', 'Antoninus Pius', 'Rome', 'Cu', 0.85, 25.90, 33.2, 340, 2],
-        ['ROM-14', 'Roman', 'Marcus Aurelius Equestrian Sestertius', 'Marcus Aurelius', 'Rome', 'Cu', 0.84, 25.40, 32.8, 460, 2],
-        ['ROM-15', 'Roman', 'Septimius Severus Victory Denarius', 'Septimius Severus', 'Emesa', 'Ag', 0.78, 3.22, 18.0, 165, 1],
-        ['ROM-16', 'Roman', 'Caracalla Radiate Antoninianus', 'Caracalla', 'Rome', 'Ag', 0.56, 5.10, 22.5, 220, 2],
-        ['ROM-17', 'Roman', 'Philip I Secular Games Antoninianus', 'Philip the Arab', 'Rome', 'Ag', 0.44, 4.25, 22.0, 180, 1],
-        ['ROM-18', 'Roman', 'Aurelian Sol Invictus Aurelianianus', 'Aurelian', 'Siscia', 'Cu', 0.05, 3.95, 22.8, 95, 1],
-        ['ROM-19', 'Roman', 'Diocletian Genius Populi Follis', 'Diocletian', 'Trier', 'Cu', 0.04, 10.20, 27.5, 110, 1],
-        ['ROM-20', 'Roman', 'Constantine I Chi-Rho Nummus', 'Constantine the Great', 'Constantinople', 'Cu', 0.02, 2.85, 18.5, 140, 2],
+        // --- ROMAN (36 COINS) ---
+        ['ROM-01', 'Roman', 'Roman Republic Janus As', 'Roman Republic', 'Rome', 'Cu', 0.86, 42.50, 34.0, 380, 2],
+        ['ROM-02', 'Roman', 'Brutus Eid Mar Denarius', 'Marcus Junius Brutus', 'Military Mint in Thrace', 'Ag', 0.95, 3.75, 19.0, 52000, 5],
+        ['ROM-03', 'Roman', 'Mark Antony Legionary Denarius', 'Mark Antony', 'Patrae', 'Ag', 0.88, 3.55, 18.0, 290, 2],
+        ['ROM-04', 'Roman', 'Sulla Gold Aureus', 'Lucius Cornelius Sulla', 'Military Mint in Greece', 'Au', 0.99, 10.82, 20.5, 22000, 5],
+        ['ROM-05', 'Roman', 'Julius Caesar Elephant Denarius', 'Julius Caesar', 'Military Mint Traveling with Caesar', 'Ag', 0.96, 3.88, 18.5, 1350, 3],
+        ['ROM-06', 'Roman', 'Augustus Capricorn Denarius', 'Augustus', 'Colonia Patricia', 'Ag', 0.97, 3.82, 19.0, 740, 2],
+        ['ROM-07', 'Roman', 'Tiberius Tribute Penny', 'Tiberius', 'Lugdunum', 'Ag', 0.97, 3.78, 18.8, 720, 2],
+        ['ROM-08', 'Roman', 'Caligula Adlocutio Sestertius', 'Gaius (Caligula)', 'Rome', 'Cu', 0.82, 27.40, 35.0, 3400, 4],
+        ['ROM-09', 'Roman', 'Claudius Triumphal Aureus', 'Claudius', 'Rome', 'Au', 0.99, 7.72, 19.5, 9800, 4],
+        ['ROM-10', 'Roman', 'Nero Temple of Janus Sestertius', 'Nero', 'Rome', 'Cu', 0.83, 26.80, 34.5, 1550, 3],
+        ['ROM-11', 'Roman', 'Galba Hispania Denarius', 'Galba', 'Tarraco', 'Ag', 0.92, 3.42, 18.2, 620, 3],
+        ['ROM-12', 'Roman', 'Otho Securitati Denarius', 'Otho', 'Rome', 'Ag', 0.91, 3.38, 18.0, 1450, 3],
+        ['ROM-13', 'Roman', 'Vitellius Concordia Denarius', 'Vitellius', 'Rome', 'Ag', 0.91, 3.40, 18.1, 790, 3],
+        ['ROM-14', 'Roman', 'Vespasian Judaea Capta Sestertius', 'Vespasian', 'Rome', 'Cu', 0.84, 26.20, 34.0, 1950, 3],
+        ['ROM-15', 'Roman', 'Titus Colosseum Sestertius', 'Titus', 'Rome', 'Cu', 0.84, 26.50, 34.8, 18500, 5],
+        ['ROM-16', 'Roman', 'Domitian Minerva Aureus', 'Domitian', 'Rome', 'Au', 0.98, 7.55, 19.2, 6900, 4],
+        ['ROM-17', 'Roman', 'Trajan Forum Aureus', 'Trajan', 'Rome', 'Au', 0.99, 7.26, 19.5, 8400, 4],
+        ['ROM-18', 'Roman', 'Hadrian Travel Series Denarius', 'Hadrian', 'Rome', 'Ag', 0.90, 3.32, 18.5, 420, 2],
+        ['ROM-19', 'Roman', 'Antoninus Pius Temple Denarius', 'Antoninus Pius', 'Rome', 'Ag', 0.89, 3.28, 18.0, 240, 1],
+        ['ROM-20', 'Roman', 'Marcus Aurelius Equestrian Aureus', 'Marcus Aurelius', 'Rome', 'Au', 0.99, 7.28, 19.8, 7600, 4],
+        ['ROM-21', 'Roman', 'Faustina Junior Sestertius', 'Faustina II', 'Rome', 'Cu', 0.84, 25.10, 32.5, 310, 2],
+        ['ROM-22', 'Roman', 'Commodus Hercules Denarius', 'Commodus', 'Rome', 'Ag', 0.79, 3.15, 17.8, 390, 2],
+        ['ROM-23', 'Roman', 'Septimius Severus Legionary Denarius', 'Septimius Severus', 'Rome', 'Ag', 0.76, 3.24, 18.0, 280, 2],
+        ['ROM-24', 'Roman', 'Caracalla Radiate Antoninianus', 'Caracalla', 'Rome', 'Ag', 0.56, 5.10, 22.5, 230, 2],
+        ['ROM-25', 'Roman', 'Julia Domna Isis Denarius', 'Julia Domna', 'Rome', 'Ag', 0.78, 3.20, 18.2, 210, 1],
+        ['ROM-26', 'Roman', 'Elagabalus Syrian Sun Aureus', 'Elagabalus', 'Antioch', 'Au', 0.98, 6.45, 20.0, 9200, 4],
+        ['ROM-27', 'Roman', 'Gordian III Sestertius', 'Gordian III', 'Rome', 'Cu', 0.82, 21.40, 30.5, 175, 1],
+        ['ROM-28', 'Roman', 'Philip the Arab Saeculares Antoninianus', 'Philip I', 'Rome', 'Ag', 0.44, 4.25, 22.0, 195, 1],
+        ['ROM-29', 'Roman', 'Gallienus Zoo Series Antoninianus', 'Gallienus', 'Rome', 'Cu', 0.08, 3.10, 20.5, 135, 1],
+        ['ROM-30', 'Roman', 'Aurelian Restitutor Orbis', 'Aurelian', 'Siscia', 'Cu', 0.05, 3.95, 22.8, 110, 1],
+        ['ROM-31', 'Roman', 'Probus Adventus Aureus', 'Probus', 'Siscia', 'Au', 0.98, 6.22, 20.2, 7400, 4],
+        ['ROM-32', 'Roman', 'Diocletian Argenteus', 'Diocletian', 'Trier', 'Ag', 0.94, 3.35, 19.0, 680, 3],
+        ['ROM-33', 'Roman', 'Constantine the Great Soli Invicto', 'Constantine I', 'London', 'Cu', 0.03, 3.40, 21.0, 145, 1],
+        ['ROM-34', 'Roman', 'Helena Securitas Nummus', 'Flavia Julia Helena', 'Constantinople', 'Cu', 0.02, 2.75, 18.5, 160, 2],
+        ['ROM-35', 'Roman', 'Julian II Bearded Siliqua', 'Julian the Apostate', 'Arles', 'Ag', 0.93, 2.05, 17.5, 340, 2],
+        ['ROM-36', 'Roman', 'Romulus Augustulus Gold Tremissis', 'Romulus Augustulus', 'Rome', 'Au', 0.98, 1.46, 13.5, 34000, 5],
 
-        // --- GREEK (16 COINS) ---
-        ['GRK-01', 'Greek', 'Lydian Kroisos Heavy Gold Stater', 'King Croesus', 'Sardis', 'Au', 0.98, 10.72, 16.5, 24000, 5],
-        ['GRK-02', 'Greek', 'Athenian Classical Owl Tetradrachm', 'Attic Democracy', 'Athens', 'Ag', 0.98, 17.18, 24.5, 1350, 2],
-        ['GRK-03', 'Greek', 'Aegina Sea Turtle Stater', 'Archaic Aegina', 'Aegina', 'Ag', 0.96, 12.25, 21.0, 1900, 3],
-        ['GRK-04', 'Greek', 'Corinthian Pegasus Stater', 'Corinthian League', 'Corinth', 'Ag', 0.97, 8.55, 21.5, 780, 2],
-        ['GRK-05', 'Greek', 'Syracuse Kimon Arethusa Decadrachm', 'Dionysius I', 'Syracuse', 'Ag', 0.98, 43.20, 35.5, 62000, 5],
-        ['GRK-06', 'Greek', 'Alexander III Lifetime Tetradrachm', 'Alexander the Great', 'Amphipolis', 'Ag', 0.98, 17.20, 26.0, 920, 2],
-        ['GRK-07', 'Greek', 'Alexander III Nike Gold Stater', 'Alexander the Great', 'Babylon', 'Au', 0.99, 8.58, 18.5, 6400, 4],
-        ['GRK-08', 'Greek', 'Lysimachos Horned Alexander Tet', 'Lysimachos', 'Lampsakos', 'Ag', 0.97, 17.05, 29.5, 1450, 3],
-        ['GRK-09', 'Greek', 'Ptolemy I Soter Eagle Tetradrachm', 'Ptolemy I Soter', 'Alexandria', 'Ag', 0.96, 14.25, 27.0, 640, 2],
-        ['GRK-10', 'Greek', 'Cleopatra VII & Antony Tetradrachm', 'Cleopatra VII', 'Antioch', 'Ag', 0.85, 14.90, 26.5, 14000, 5],
-        ['GRK-11', 'Greek', 'Seleukos I Anchor & Horse Tet', 'Seleukos I Nikator', 'Seleucia', 'Ag', 0.96, 17.10, 27.5, 1150, 3],
-        ['GRK-12', 'Greek', 'Antiochos III Elephant Tetradrachm', 'Antiochos III Megas', 'Antioch', 'Ag', 0.96, 17.00, 28.5, 1600, 3],
-        ['GRK-13', 'Greek', 'Bactrian Eukratides Heroic Tet', 'Eukratides I', 'Balkh', 'Ag', 0.97, 16.92, 33.0, 2900, 4],
-        ['GRK-14', 'Greek', 'Menander I Indo-Greek Drachm', 'Menander I Soter', 'Taxila', 'Ag', 0.95, 2.45, 17.0, 210, 1],
-        ['GRK-15', 'Greek', 'Rhodes Helios Radiate Didrachm', 'Rhodian Republic', 'Rhodes', 'Ag', 0.96, 6.72, 20.5, 520, 2],
-        ['GRK-16', 'Greek', 'Macedonian First Meris Tetradrachm', 'Roman Protectorate', 'Amphipolis', 'Ag', 0.96, 16.85, 31.0, 480, 2],
+        // --- GREEK (32 COINS) ---
+        ['GRK-01', 'Greek', 'Lydian Kroisos Gold Stater', 'King Croesus', 'Sardis', 'Au', 0.98, 10.72, 16.5, 26000, 5],
+        ['GRK-02', 'Greek', 'Lydian Kroisos Silver Stater', 'King Croesus', 'Sardis', 'Ag', 0.97, 10.68, 19.0, 4400, 4],
+        ['GRK-03', 'Greek', 'Ionian Electrum Trite', 'Archaic Miletos', 'Miletos', 'Au', 0.55, 4.71, 14.0, 2100, 3],
+        ['GRK-04', 'Greek', 'Athenian Owl Tetradrachm', 'Attic Democracy', 'Athens', 'Ag', 0.98, 17.18, 24.5, 1400, 2],
+        ['GRK-05', 'Greek', 'Athenian Decadrachm', 'Delian League', 'Athens', 'Ag', 0.98, 42.85, 34.5, 185000, 5],
+        ['GRK-06', 'Greek', 'Aegina Sea Turtle Stater', 'Archaic Aegina', 'Aegina', 'Ag', 0.96, 12.25, 21.0, 1950, 3],
+        ['GRK-07', 'Greek', 'Corinth Pegasus Stater', 'Corinthian League', 'Corinth', 'Ag', 0.97, 8.55, 21.5, 820, 2],
+        ['GRK-08', 'Greek', 'Syracuse Kimon Decadrachm', 'Dionysius I', 'Syracuse', 'Ag', 0.98, 43.20, 35.5, 68000, 5],
+        ['GRK-09', 'Greek', 'Syracuse Euainetos Decadrachm', 'Dionysius I', 'Syracuse', 'Ag', 0.98, 43.15, 36.0, 58000, 5],
+        ['GRK-10', 'Greek', 'Syracuse Agathokles Tetradrachm', 'Agathokles', 'Syracuse', 'Ag', 0.97, 17.10, 26.0, 2600, 3],
+        ['GRK-11', 'Greek', 'Alexander the Great Lifetime Tetradrachm', 'Alexander III', 'Amphipolis', 'Ag', 0.98, 17.20, 26.0, 960, 2],
+        ['GRK-12', 'Greek', 'Alexander Gold Distater', 'Alexander III', 'Aegae', 'Au', 0.99, 17.18, 23.5, 32000, 5],
+        ['GRK-13', 'Greek', 'Philip II of Macedon Gold Stater', 'Philip II', 'Pella', 'Au', 0.99, 8.60, 18.0, 4800, 4],
+        ['GRK-14', 'Greek', 'Lysimachus Alexander Tetradrachm', 'Lysimachos', 'Lampsakos', 'Ag', 0.97, 17.05, 29.5, 1480, 3],
+        ['GRK-15', 'Greek', 'Ptolemy I Soter Tetradrachm', 'Ptolemy I', 'Alexandria', 'Ag', 0.96, 14.25, 27.0, 680, 2],
+        ['GRK-16', 'Greek', 'Cleopatra VII Alexandrian Tetradrachm', 'Cleopatra VII', 'Alexandria', 'Ag', 0.42, 13.40, 25.5, 6200, 4],
+        ['GRK-17', 'Greek', 'Antiochus I Seleucid Tetradrachm', 'Antiochus I Soter', 'Seleucia on the Tigris', 'Ag', 0.96, 17.08, 28.0, 940, 2],
+        ['GRK-18', 'Greek', 'Mithridates VI Pontus Tetradrachm', 'Mithridates VI Eupator', 'Pergamon', 'Ag', 0.96, 16.82, 32.5, 4200, 4],
+        ['GRK-19', 'Greek', 'Bactrian Eucratides I Tetradrachm', 'Eucratides I', 'Balkh', 'Ag', 0.97, 16.92, 33.0, 3100, 4],
+        ['GRK-20', 'Greek', 'Demetrius I Elephant Scalp Tetradrachm', 'Demetrius I Aniketos', 'Balkh', 'Ag', 0.97, 16.95, 32.0, 4600, 4],
+        ['GRK-21', 'Greek', 'Ephesus Bee Tetradrachm', 'Ionian League', 'Ephesus', 'Ag', 0.96, 15.18, 24.0, 1750, 3],
+        ['GRK-22', 'Greek', 'Rhodes Helios Didrachm', 'Rhodian Republic', 'Rhodes', 'Ag', 0.96, 6.72, 20.5, 560, 2],
+        ['GRK-23', 'Greek', 'Knossos Minotaur Labyrinth Stater', 'Cretan League', 'Knossos', 'Ag', 0.95, 11.15, 24.5, 3800, 4],
+        ['GRK-24', 'Greek', 'Metapontum Wheat Ear Stater', 'Lucanian League', 'Metapontum', 'Ag', 0.96, 7.88, 21.0, 880, 2],
+        ['GRK-25', 'Greek', 'Tarentum Dolphin Boy Didrachm', 'Calabrian League', 'Tarentum', 'Ag', 0.96, 6.52, 20.5, 640, 2],
+        ['GRK-26', 'Greek', 'Agrigentum Crab Tetradrachm', 'Sicilian Tyranny', 'Akragas', 'Ag', 0.97, 17.28, 26.5, 4100, 4],
+        ['GRK-27', 'Greek', 'Carthage Tanit Electrum Stater', 'Punic Republic', 'Carthage', 'Au', 0.62, 7.55, 19.5, 3900, 4],
+        ['GRK-28', 'Greek', 'Sikyon Dove Stater', 'Peloponnesian League', 'Sikyon', 'Ag', 0.96, 12.18, 23.0, 1150, 3],
+        ['GRK-29', 'Greek', 'Elis Olympia Zeus Stater', 'Olympic Mint', 'Olympia', 'Ag', 0.97, 12.10, 23.5, 3400, 4],
+        ['GRK-30', 'Greek', 'Pergamon Cistophoric Tetradrachm', 'Attalid Dynasty', 'Pergamon', 'Ag', 0.95, 12.62, 27.5, 490, 2],
+        ['GRK-31', 'Greek', 'Indo-Greek Menander I Drachm', 'Menander I Soter', 'Taxila', 'Ag', 0.95, 2.45, 17.0, 220, 1],
+        ['GRK-32', 'Greek', 'Kushan Kanishka I Gold Dinar', 'Kanishka the Great', 'Peshawar', 'Au', 0.98, 7.98, 20.5, 3300, 3],
 
-        // --- SHIPWRECK (16 COINS) ---
-        ['SHP-01', 'Shipwreck', '1715 Fleet Lima 8 Escudos Doubloon', 'Philip V', 'Lima', 'Au', 0.917, 27.06, 33.0, 18500, 4],
-        ['SHP-02', 'Shipwreck', '1715 Fleet Mexico Cob 8 Reales', 'Philip V', 'Mexico City', 'Ag', 0.931, 27.07, 38.5, 1450, 3],
-        ['SHP-03', 'Shipwreck', '1622 Atocha Potosi 8 Reales', 'Philip III', 'Potosi', 'Ag', 0.931, 27.05, 39.0, 2400, 3],
-        ['SHP-04', 'Shipwreck', '1622 Atocha 4 Reales Silver Cob', 'Philip III', 'Potosi', 'Ag', 0.931, 13.52, 31.0, 1250, 3],
-        ['SHP-05', 'Shipwreck', '1784 El Cazador Pillar 8 Reales', 'Charles III', 'Mexico City', 'Ag', 0.903, 27.07, 39.5, 380, 1],
-        ['SHP-06', 'Shipwreck', '1784 El Cazador Bust 2 Reales', 'Charles III', 'Mexico City', 'Ag', 0.903, 6.77, 27.0, 165, 1],
-        ['SHP-07', 'Shipwreck', '1857 SS Central America $20 Kellogg', 'California Assay', 'San Francisco', 'Au', 0.900, 33.44, 34.2, 26000, 5],
-        ['SHP-08', 'Shipwreck', '1857 SS Central America 1857-S $20', 'United States', 'San Francisco', 'Au', 0.900, 33.44, 34.2, 12500, 4],
-        ['SHP-09', 'Shipwreck', '1717 Whydah Gally Pirate Cob 8R', 'Black Sam Bellamy', 'Mexico City', 'Ag', 0.931, 26.80, 37.5, 4200, 4],
-        ['SHP-10', 'Shipwreck', '1752 VOC Geldermalsen Ducaton', 'Dutch East India Co.', 'Utrecht', 'Ag', 0.941, 32.78, 42.0, 890, 2],
-        ['SHP-11', 'Shipwreck', '1743 VOC Hollandia Pillar Dollar', 'Dutch East India Co.', 'Mexico City', 'Ag', 0.917, 27.07, 39.5, 760, 2],
-        ['SHP-12', 'Shipwreck', '1656 Vergulde Draeck Pillar Cob', 'Dutch East India Co.', 'Potosi', 'Ag', 0.931, 27.00, 38.0, 1100, 3],
-        ['SHP-13', 'Shipwreck', '1707 HMS Association Queen Anne Crown', 'Queen Anne', 'London', 'Ag', 0.925, 30.10, 39.0, 2800, 4],
-        ['SHP-14', 'Shipwreck', '1809 Admiral Gardner X Cash Copper', 'East India Company', 'Soho Mint', 'Cu', 0.990, 4.65, 25.0, 75, 1],
-        ['SHP-15', 'Shipwreck', '1865 SS Republic 1861-O Half Dollar', 'Confederate / US', 'New Orleans', 'Ag', 0.900, 12.44, 30.6, 1350, 3],
-        ['SHP-16', 'Shipwreck', '1554 Padre Island Ferdinand 4 Reales', 'Charles & Johanna', 'Mexico City', 'Ag', 0.931, 13.55, 32.0, 1750, 3],
+        // --- SHIPWRECK (32 COINS) ---
+        ['SHP-01', 'Shipwreck', '1715 Plate Fleet Royal 8 Escudos', 'Philip V', 'Mexico City', 'Au', 0.917, 27.06, 34.0, 42000, 5],
+        ['SHP-02', 'Shipwreck', '1715 Fleet Mexico 8 Reales Cob', 'Philip V', 'Mexico City', 'Ag', 0.931, 27.07, 38.5, 1480, 3],
+        ['SHP-03', 'Shipwreck', '1733 Plate Fleet Havana 8 Reales', 'Philip V', 'Mexico City', 'Ag', 0.917, 27.07, 39.0, 1650, 3],
+        ['SHP-04', 'Shipwreck', '1622 Atocha 8 Reales Grade 1', 'Philip III', 'Potosi', 'Ag', 0.931, 27.05, 39.0, 3600, 4],
+        ['SHP-05', 'Shipwreck', '1622 Atocha 4 Reales', 'Philip III', 'Potosi', 'Ag', 0.931, 13.52, 31.0, 1350, 3],
+        ['SHP-06', 'Shipwreck', '1622 Santa Margarita 2 Escudos', 'Philip III', 'Seville', 'Au', 0.917, 6.76, 22.0, 9400, 4],
+        ['SHP-07', 'Shipwreck', 'Potosi 1652 Star of Lima 8 Reales', 'Philip IV', 'Lima', 'Ag', 0.931, 27.02, 38.0, 6800, 4],
+        ['SHP-08', 'Shipwreck', 'El Cazador 1783 8 Reales', 'Charles III', 'Mexico City', 'Ag', 0.903, 27.07, 39.5, 390, 1],
+        ['SHP-09', 'Shipwreck', 'El Cazador 1783 2 Reales', 'Charles III', 'Mexico City', 'Ag', 0.903, 6.77, 27.0, 175, 1],
+        ['SHP-10', 'Shipwreck', 'SS Central America 1857-S $20 Double Eagle', 'United States', 'San Francisco', 'Au', 0.900, 33.44, 34.2, 13500, 4],
+        ['SHP-11', 'Shipwreck', 'SS Central America Kellogg $20 Gold', 'Kellogg & Humbert', 'San Francisco', 'Au', 0.900, 33.44, 34.2, 28000, 5],
+        ['SHP-12', 'Shipwreck', 'SS Republic 1865-O $20 Liberty Gold', 'United States', 'New Orleans', 'Au', 0.900, 33.44, 34.2, 16500, 4],
+        ['SHP-13', 'Shipwreck', 'SS Brother Jonathan 1865-S $20 Gold', 'United States', 'San Francisco', 'Au', 0.900, 33.44, 34.2, 14200, 4],
+        ['SHP-14', 'Shipwreck', 'Whydah Gally 1717 Pirate Escudo Cob', 'Black Sam Bellamy', 'Lima', 'Au', 0.917, 3.38, 18.5, 11500, 4],
+        ['SHP-15', 'Shipwreck', 'VOC Batavia 1629 Lion Daalder', 'Dutch Republic', 'Zwolle', 'Ag', 0.750, 27.68, 41.0, 2200, 3],
+        ['SHP-16', 'Shipwreck', 'VOC Vergulde Draeck 1656 Ducaton', 'Dutch East India Co.', 'Antwerp', 'Ag', 0.941, 32.48, 42.5, 1250, 3],
+        ['SHP-17', 'Shipwreck', 'VOC Rooswijk 1739 Pillar Dollar', 'Philip V', 'Mexico City', 'Ag', 0.917, 27.07, 39.5, 840, 2],
+        ['SHP-18', 'Shipwreck', 'HMS Association 1707 Guinea', 'Queen Anne', 'London', 'Au', 0.917, 8.35, 25.0, 7200, 4],
+        ['SHP-19', 'Shipwreck', 'Admiral Gardner 1809 East India Cash', 'East India Company', 'Soho Mint', 'Cu', 0.990, 4.65, 25.0, 85, 1],
+        ['SHP-20', 'Shipwreck', 'Sao Jose 1622 Portuguese Cruzado', 'Philip II of Portugal', 'Lisbon', 'Ag', 0.917, 3.05, 22.0, 1450, 3],
+        ['SHP-21', 'Shipwreck', 'Concepcion 1641 Lima 8 Reales', 'Philip IV', 'Lima', 'Ag', 0.931, 27.00, 38.0, 1950, 3],
+        ['SHP-22', 'Shipwreck', 'Maravillas 1656 Mexican Cob', 'Philip IV', 'Mexico City', 'Ag', 0.931, 26.95, 37.5, 1550, 3],
+        ['SHP-23', 'Shipwreck', 'San Diego 1600 Philippine Peso', 'Philip II', 'Mexico City', 'Ag', 0.931, 27.07, 39.0, 2400, 3],
+        ['SHP-24', 'Shipwreck', 'SS Gairsoppa 1941 Silver Rupee', 'George VI', 'Bombay', 'Ag', 0.500, 11.66, 30.5, 260, 1],
+        ['SHP-25', 'Shipwreck', 'RMS Titanic 1911 Gold Sovereign', 'George V', 'London', 'Au', 0.917, 7.98, 22.05, 19500, 5],
+        ['SHP-26', 'Shipwreck', 'RMS Lusitania 1914 Half Crown', 'George V', 'London', 'Ag', 0.925, 14.14, 32.3, 1850, 3],
+        ['SHP-27', 'Shipwreck', 'Andrea Doria 1956 500 Lire', 'Italian Republic', 'Rome', 'Ag', 0.835, 11.00, 29.3, 620, 2],
+        ['SHP-28', 'Shipwreck', 'Flor de la Mar 1511 Malacca Bastardo', 'Manuel I', 'Malacca', 'Cu', 0.920, 14.20, 29.0, 2900, 4],
+        ['SHP-29', 'Shipwreck', 'Vliegenthart 1735 Gold Ducat', 'Dutch Republic', 'Utrecht', 'Au', 0.986, 3.49, 21.5, 3400, 3],
+        ['SHP-30', 'Shipwreck', 'Hollandia 1743 Pillar 8 Reales', 'Philip V', 'Mexico City', 'Ag', 0.917, 27.07, 39.5, 790, 2],
+        ['SHP-31', 'Shipwreck', 'Capitana 1654 8 Reales Cob', 'Philip IV', 'Potosi', 'Ag', 0.931, 27.02, 38.0, 1320, 3],
+        ['SHP-32', 'Shipwreck', 'La Belle 1686 French Silver Ecu', 'Louis XIV', 'Paris', 'Ag', 0.917, 27.45, 38.5, 3100, 4],
 
-        // --- MEDIEVAL (16 COINS) ---
-        ['MED-01', 'Medieval', 'Justinian I Constantinople Solidus', 'Justinian I', 'Constantinople', 'Au', 0.98, 4.48, 20.5, 1650, 3],
-        ['MED-02', 'Medieval', 'Basil II Gold Histamenon Nomisma', 'Basil II Bulgaroktonos', 'Constantinople', 'Au', 0.94, 4.42, 24.0, 1450, 3],
-        ['MED-03', 'Medieval', 'Charlemagne Karolus Monogram Denier', 'Charlemagne', 'Melle', 'Ag', 0.95, 1.68, 20.0, 1850, 3],
-        ['MED-04', 'Medieval', 'Alfred the Great Londonia Penny', 'Alfred the Great', 'London', 'Ag', 0.93, 1.55, 19.5, 7400, 4],
-        ['MED-05', 'Medieval', 'Edward I Long Cross Silver Penny', 'Edward I', 'Canterbury', 'Ag', 0.925, 1.42, 18.5, 145, 1],
-        ['MED-06', 'Medieval', 'Edward III Gold Noble Ship Type', 'Edward III', 'London', 'Au', 0.995, 7.78, 34.0, 6800, 4],
-        ['MED-07', 'Medieval', 'Henry V Agincourt Groat', 'Henry V', 'London', 'Ag', 0.925, 3.82, 26.5, 620, 2],
-        ['MED-08', 'Medieval', 'Venetian Gold Zecchino Ducat', 'Doge Andrea Dandolo', 'Venice', 'Au', 0.997, 3.56, 20.5, 980, 2],
-        ['MED-09', 'Medieval', 'Florentine Gold Fiorino d Oro', 'Republic of Florence', 'Florence', 'Au', 0.995, 3.54, 20.0, 2100, 3],
-        ['MED-10', 'Medieval', 'Crusader Kingdom Gold Bezant', 'Baldwin III', 'Acre', 'Au', 0.78, 3.85, 22.0, 1350, 3],
-        ['MED-11', 'Medieval', 'Bohemian Prague Silver Groschen', 'Wenceslaus II', 'Kutna Hora', 'Ag', 0.93, 3.78, 28.0, 240, 1],
-        ['MED-12', 'Medieval', 'Umayyad Damascus Gold Dinar', 'Abd al-Malik', 'Damascus', 'Au', 0.97, 4.25, 19.5, 2300, 3],
-        ['MED-13', 'Medieval', 'Cnut Quatrefoil Viking Penny', 'King Cnut', 'York', 'Ag', 0.92, 1.12, 18.0, 690, 2],
-        ['MED-14', 'Medieval', 'Louis IX Gros Tournois', 'Saint Louis IX', 'Tours', 'Ag', 0.958, 4.22, 25.5, 480, 2],
-        ['MED-15', 'Medieval', 'Teutonic Order Silver Schilling', 'Winrich von Kniprode', 'Marienburg', 'Ag', 0.85, 1.62, 20.0, 175, 1],
-        ['MED-16', 'Medieval', '1486 Tyrol Silver Guldiner', 'Archduke Sigismund', 'Hall', 'Ag', 0.935, 31.80, 40.5, 5900, 4],
+        // --- MEDIEVAL (32 COINS) ---
+        ['MED-01', 'Medieval', 'Justinian I Gold Solidus', 'Justinian I', 'Constantinople', 'Au', 0.98, 4.48, 20.5, 1680, 3],
+        ['MED-02', 'Medieval', 'Heraclius Silver Hexagram', 'Heraclius', 'Constantinople', 'Ag', 0.95, 6.72, 24.0, 540, 2],
+        ['MED-03', 'Medieval', 'Basil II Histamenon Nomisma', 'Basil II Bulgaroktonos', 'Constantinople', 'Au', 0.94, 4.42, 24.0, 1480, 3],
+        ['MED-04', 'Medieval', 'Alexius I Hyperpyron', 'Alexius I Komnenos', 'Constantinople', 'Au', 0.86, 4.35, 29.5, 1120, 2],
+        ['MED-05', 'Medieval', 'Charlemagne Silver Denier', 'Charlemagne', 'Melle', 'Ag', 0.95, 1.68, 20.0, 1950, 3],
+        ['MED-06', 'Medieval', 'Pepin the Short Denier', 'Pepin III', 'Verdun', 'Ag', 0.94, 1.24, 18.0, 2400, 4],
+        ['MED-07', 'Medieval', 'Offa of Mercia Silver Penny', 'King Offa', 'Canterbury', 'Ag', 0.94, 1.32, 18.5, 8900, 5],
+        ['MED-08', 'Medieval', 'Alfred the Great London Monogram Penny', 'Alfred the Great', 'London', 'Ag', 0.93, 1.55, 19.5, 7800, 4],
+        ['MED-09', 'Medieval', 'Aethelred II Crux Penny', 'Aethelred the Unready', 'Winchester', 'Ag', 0.93, 1.48, 19.8, 690, 2],
+        ['MED-10', 'Medieval', 'Cnut Quatrefoil Penny', 'King Cnut', 'York', 'Ag', 0.92, 1.12, 18.0, 720, 2],
+        ['MED-11', 'Medieval', 'William the Conqueror PAXS Penny', 'William I', 'Winchester', 'Ag', 0.925, 1.38, 19.5, 1450, 3],
+        ['MED-12', 'Medieval', 'Henry II Tealby Penny', 'Henry II', 'Bury St Edmunds', 'Ag', 0.925, 1.44, 19.0, 310, 1],
+        ['MED-13', 'Medieval', 'Edward I Long Cross Penny', 'Edward I', 'Canterbury', 'Ag', 0.925, 1.42, 18.5, 155, 1],
+        ['MED-14', 'Medieval', 'Edward III Gold Noble', 'Edward III', 'London', 'Au', 0.995, 7.78, 34.0, 7100, 4],
+        ['MED-15', 'Medieval', 'Henry V Silver Groat', 'Henry V', 'London', 'Ag', 0.925, 3.82, 26.5, 640, 2],
+        ['MED-16', 'Medieval', 'Richard III Boar Groat', 'Richard III', 'London', 'Ag', 0.925, 2.95, 25.5, 3800, 4],
+        ['MED-17', 'Medieval', 'Venetian Gold Ducat (Dandolo)', 'Doge Andrea Dandolo', 'Venice', 'Au', 0.997, 3.56, 20.5, 1020, 2],
+        ['MED-18', 'Medieval', 'Florentine Gold Florin', 'Republic of Florence', 'Florence', 'Au', 0.995, 3.54, 20.0, 2150, 3],
+        ['MED-19', 'Medieval', 'Genoese Genovino d Oro', 'Republic of Genoa', 'Genoa', 'Au', 0.995, 3.53, 20.2, 2350, 3],
+        ['MED-20', 'Medieval', 'Louis IX Gros Tournois', 'Saint Louis IX', 'Tours', 'Ag', 0.958, 4.22, 25.5, 510, 2],
+        ['MED-21', 'Medieval', 'Philip IV Gold Masse d Or', 'Philip IV the Fair', 'Paris', 'Au', 0.990, 7.02, 29.0, 6400, 4],
+        ['MED-22', 'Medieval', 'Castilian Alfonso XI Gold Dobla', 'Alfonso XI', 'Seville', 'Au', 0.980, 4.58, 27.5, 4200, 4],
+        ['MED-23', 'Medieval', 'Crusader Kingdom of Jerusalem Gold Bezant', 'Baldwin III', 'Acre', 'Au', 0.78, 3.85, 22.0, 1420, 3],
+        ['MED-24', 'Medieval', 'Knights Hospitaller Rhodes Gigliato', 'Helion de Villeneuve', 'Rhodes', 'Ag', 0.94, 3.88, 27.0, 480, 2],
+        ['MED-25', 'Medieval', 'Prague Groschen (Wenceslaus II)', 'Wenceslaus II', 'Kutna Hora', 'Ag', 0.93, 3.78, 28.0, 250, 1],
+        ['MED-26', 'Medieval', 'Hungarian Matthias Corvinus Gold Forint', 'Matthias Corvinus', 'Kremnica', 'Au', 0.989, 3.55, 21.0, 1650, 3],
+        ['MED-27', 'Medieval', 'Teutonic Order Silver Schilling', 'Winrich von Kniprode', 'Marienburg', 'Ag', 0.85, 1.62, 20.0, 185, 1],
+        ['MED-28', 'Medieval', 'Kievan Rus Silver Srebrenik', 'Vladimir the Great', 'Kiev', 'Ag', 0.90, 2.95, 23.0, 11500, 5],
+        ['MED-29', 'Medieval', 'Umayyad Caliphate 77 AH Gold Dinar', 'Abd al-Malik', 'Damascus', 'Au', 0.98, 4.25, 19.5, 28000, 5],
+        ['MED-30', 'Medieval', 'Abbasid Harun al-Rashid Dinar', 'Harun al-Rashid', 'Baghdad', 'Au', 0.97, 4.22, 19.0, 1350, 2],
+        ['MED-31', 'Medieval', 'Saladin Ayyubid Gold Dinar', 'Salah ad-Din', 'Cairo', 'Au', 0.96, 4.35, 21.5, 1850, 3],
+        ['MED-32', 'Medieval', 'Mughal Jahangir Zodiac Gold Mohur', 'Emperor Jahangir', 'Agra', 'Au', 0.995, 10.92, 21.0, 36000, 5],
 
-        // --- US CLASSIC (18 COINS) ---
-        ['USC-01', 'US Classic', '1794 Flowing Hair Silver Dollar', 'Early US Mint', 'Philadelphia', 'Ag', 0.892, 26.96, 39.5, 145000, 5],
-        ['USC-02', 'US Classic', '1796 Draped Bust Quarter Dollar', 'Early US Mint', 'Philadelphia', 'Ag', 0.892, 6.74, 27.5, 19500, 4],
-        ['USC-03', 'US Classic', '1804 Draped Bust Class I Dollar', 'King of American Coins', 'Philadelphia', 'Ag', 0.892, 26.96, 39.5, 380000, 5],
-        ['USC-04', 'US Classic', '1856 Flying Eagle Cent Pattern', 'James B. Longacre', 'Philadelphia', 'Cu', 0.880, 4.67, 19.0, 11500, 4],
-        ['USC-05', 'US Classic', '1877 Indian Head Key Date Cent', 'James B. Longacre', 'Philadelphia', 'Cu', 0.950, 3.11, 19.0, 1450, 3],
-        ['USC-06', 'US Classic', '1879 $4 Gold Flowing Hair Stella', 'Charles E. Barber', 'Philadelphia', 'Au', 0.857, 7.00, 22.0, 135000, 5],
-        ['USC-07', 'US Classic', '1889-CC Carson City Morgan Dollar', 'George T. Morgan', 'Carson City', 'Ag', 0.900, 26.73, 38.1, 4800, 4],
-        ['USC-08', 'US Classic', '1893-S Key Date Morgan Dollar', 'George T. Morgan', 'San Francisco', 'Ag', 0.900, 26.73, 38.1, 9200, 4],
-        ['USC-09', 'US Classic', '1895 Proof-Only Morgan Dollar', 'George T. Morgan', 'Philadelphia', 'Ag', 0.900, 26.73, 38.1, 44000, 5],
-        ['USC-10', 'US Classic', '1909-S VDB Lincoln Wheat Cent', 'Victor D. Brenner', 'San Francisco', 'Cu', 0.950, 3.11, 19.0, 1350, 3],
-        ['USC-11', 'US Classic', '1913 Liberty Head V Nickel', 'Charles E. Barber', 'Philadelphia', 'Cu', 0.750, 5.00, 21.2, 290000, 5],
-        ['USC-12', 'US Classic', '1916-D Mercury Winged Dime', 'Adolph A. Weinman', 'Denver', 'Ag', 0.900, 2.50, 17.9, 2600, 3],
-        ['USC-13', 'US Classic', '1916 Standing Liberty Quarter', 'Hermon A. MacNeil', 'Philadelphia', 'Ag', 0.900, 6.25, 24.3, 6800, 4],
-        ['USC-14', 'US Classic', '1921-D Walking Liberty Half Dollar', 'Adolph A. Weinman', 'Denver', 'Ag', 0.900, 12.50, 30.6, 850, 2],
-        ['USC-15', 'US Classic', '1921 High Relief Peace Dollar', 'Anthony de Francisci', 'Philadelphia', 'Ag', 0.900, 26.73, 38.1, 420, 2],
-        ['USC-16', 'US Classic', '1907 High Relief Saint-Gaudens $20', 'Augustus Saint-Gaudens', 'Philadelphia', 'Au', 0.900, 33.44, 34.0, 24000, 4],
-        ['USC-17', 'US Classic', '1933 Saint-Gaudens Double Eagle', 'Augustus Saint-Gaudens', 'Philadelphia', 'Au', 0.900, 33.44, 34.0, 520000, 5],
-        ['USC-18', 'US Classic', '1955 Doubled Die Obverse Cent', 'Frank Gasparro', 'Philadelphia', 'Cu', 0.950, 3.11, 19.0, 2100, 3],
+        // --- US CLASSIC (36 COINS) ---
+        ['USC-01', 'US Classic', '1792 Half Disme', 'Early US Mint', 'Philadelphia', 'Ag', 0.892, 1.35, 17.5, 48000, 5],
+        ['USC-02', 'US Classic', '1793 Chain Cent', 'Henry Voigt', 'Philadelphia', 'Cu', 1.000, 13.48, 26.5, 24000, 4],
+        ['USC-03', 'US Classic', '1794 Flowing Hair Dollar', 'Robert Scot', 'Philadelphia', 'Ag', 0.892, 26.96, 39.5, 155000, 5],
+        ['USC-04', 'US Classic', '1796 Draped Bust Quarter', 'Robert Scot', 'Philadelphia', 'Ag', 0.892, 6.74, 27.5, 21000, 4],
+        ['USC-05', 'US Classic', '1804 Draped Bust Dollar (Class I)', 'King of American Coins', 'Philadelphia', 'Ag', 0.892, 26.96, 39.5, 420000, 5],
+        ['USC-06', 'US Classic', '1836 Gobrecht Dollar', 'Christian Gobrecht', 'Philadelphia', 'Ag', 0.892, 26.73, 39.0, 9800, 4],
+        ['USC-07', 'US Classic', '1849 Mormon $5 Gold', 'Deseret Mint', 'Salt Lake City', 'Au', 0.899, 8.35, 22.5, 18500, 4],
+        ['USC-08', 'US Classic', '1851 Augustus Humbert $50 Octagonal Slug', 'US Assay Office', 'San Francisco', 'Au', 0.887, 84.80, 42.5, 46000, 5],
+        ['USC-09', 'US Classic', '1856 Flying Eagle Cent', 'James B. Longacre', 'Philadelphia', 'Cu', 0.880, 4.67, 19.0, 12000, 4],
+        ['USC-10', 'US Classic', '1861 Confederate Half Dollar', 'CSA Mint', 'New Orleans', 'Ag', 0.900, 12.44, 30.6, 85000, 5],
+        ['USC-11', 'US Classic', '1864 Two Cent Piece', 'James B. Longacre', 'Philadelphia', 'Cu', 0.950, 6.22, 23.0, 145, 1],
+        ['USC-12', 'US Classic', '1873-CC No Arrows Seated Dollar', 'Christian Gobrecht', 'Carson City', 'Ag', 0.900, 26.73, 38.1, 14500, 4],
+        ['USC-13', 'US Classic', '1877 Indian Head Cent', 'James B. Longacre', 'Philadelphia', 'Cu', 0.950, 3.11, 19.0, 1550, 3],
+        ['USC-14', 'US Classic', '1879 $4 Flowing Hair Gold Stella', 'Charles E. Barber', 'Philadelphia', 'Au', 0.857, 7.00, 22.0, 142000, 5],
+        ['USC-15', 'US Classic', '1883 No Cents Liberty Nickel', 'Charles E. Barber', 'Philadelphia', 'Cu', 0.750, 5.00, 21.2, 85, 1],
+        ['USC-16', 'US Classic', '1889-CC Morgan Dollar', 'George T. Morgan', 'Carson City', 'Ag', 0.900, 26.73, 38.1, 5100, 4],
+        ['USC-17', 'US Classic', '1893-S Morgan Dollar', 'George T. Morgan', 'San Francisco', 'Ag', 0.900, 26.73, 38.1, 9600, 4],
+        ['USC-18', 'US Classic', '1894-S Barber Dime', 'Charles E. Barber', 'San Francisco', 'Ag', 0.900, 2.50, 17.9, 260000, 5],
+        ['USC-19', 'US Classic', '1895 Proof Morgan Dollar', 'George T. Morgan', 'Philadelphia', 'Ag', 0.900, 26.73, 38.1, 46000, 5],
+        ['USC-20', 'US Classic', '1901-S Barber Quarter', 'Charles E. Barber', 'San Francisco', 'Ag', 0.900, 6.25, 24.3, 13500, 4],
+        ['USC-21', 'US Classic', '1907 High Relief Saint-Gaudens $20', 'Augustus Saint-Gaudens', 'Philadelphia', 'Au', 0.900, 33.44, 34.0, 25500, 4],
+        ['USC-22', 'US Classic', '1909-S VDB Lincoln Cent', 'Victor D. Brenner', 'San Francisco', 'Cu', 0.950, 3.11, 19.0, 1420, 3],
+        ['USC-23', 'US Classic', '1913 Liberty Head Nickel', 'Charles E. Barber', 'Philadelphia', 'Cu', 0.750, 5.00, 21.2, 310000, 5],
+        ['USC-24', 'US Classic', '1914-D Lincoln Cent', 'Victor D. Brenner', 'Denver', 'Cu', 0.950, 3.11, 19.0, 490, 2],
+        ['USC-25', 'US Classic', '1915-S Panama-Pacific $50 Octagonal', 'Robert Aitken', 'San Francisco', 'Au', 0.900, 83.59, 44.0, 88000, 5],
+        ['USC-26', 'US Classic', '1916-D Mercury Dime', 'Adolph A. Weinman', 'Denver', 'Ag', 0.900, 2.50, 17.9, 2800, 3],
+        ['USC-27', 'US Classic', '1916 Standing Liberty Quarter', 'Hermon A. MacNeil', 'Philadelphia', 'Ag', 0.900, 6.25, 24.3, 7200, 4],
+        ['USC-28', 'US Classic', '1918/7-D Buffalo Nickel', 'James Earle Fraser', 'Denver', 'Cu', 0.750, 5.00, 21.2, 4400, 3],
+        ['USC-29', 'US Classic', '1921 High Relief Peace Dollar', 'Anthony de Francisci', 'Philadelphia', 'Ag', 0.900, 26.73, 38.1, 460, 2],
+        ['USC-30', 'US Classic', '1922 No D Lincoln Cent', 'Victor D. Brenner', 'Denver', 'Cu', 0.950, 3.11, 19.0, 1650, 3],
+        ['USC-31', 'US Classic', '1932-D Washington Quarter', 'John Flanagan', 'Denver', 'Ag', 0.900, 6.25, 24.3, 380, 2],
+        ['USC-32', 'US Classic', '1933 Saint-Gaudens Double Eagle', 'Augustus Saint-Gaudens', 'Philadelphia', 'Au', 0.900, 33.44, 34.0, 580000, 5],
+        ['USC-33', 'US Classic', '1937-D 3-Legged Buffalo Nickel', 'James Earle Fraser', 'Denver', 'Cu', 0.750, 5.00, 21.2, 1380, 3],
+        ['USC-34', 'US Classic', '1942/1 Mercury Dime', 'Adolph A. Weinman', 'Philadelphia', 'Ag', 0.900, 2.50, 17.9, 1150, 3],
+        ['USC-35', 'US Classic', '1943 Bronze Lincoln Cent', 'Victor D. Brenner', 'Philadelphia', 'Cu', 0.950, 3.11, 19.0, 195000, 5],
+        ['USC-36', 'US Classic', '1955 Doubled Die Obverse Cent', 'Frank Gasparro', 'Philadelphia', 'Cu', 0.950, 3.11, 19.0, 2250, 3],
 
-        // --- WORLD BULLION (14 COINS) ---
-        ['WLD-01', 'World Bullion', '1933 George V Pattern Sovereign', 'King George V', 'Royal Mint London', 'Au', 0.917, 7.98, 22.05, 85000, 5],
-        ['WLD-02', 'World Bullion', '1839 Una and the Lion £5 Gold', 'Queen Victoria', 'Royal Mint London', 'Au', 0.917, 39.94, 38.0, 165000, 5],
-        ['WLD-03', 'World Bullion', '1847 Gothic Crown Silver Proof', 'Queen Victoria', 'Royal Mint London', 'Ag', 0.925, 28.28, 38.6, 8400, 4],
-        ['WLD-04', 'World Bullion', '1967 First-Year South African Krugerrand', 'South African Mint', 'Pretoria', 'Au', 0.917, 33.93, 32.7, 3100, 2],
-        ['WLD-05', 'World Bullion', '1921 Mexican 50 Pesos Centenario', 'Estados Unidos Mexicanos', 'Mexico City', 'Au', 0.900, 41.67, 37.0, 3450, 2],
-        ['WLD-06', 'World Bullion', '1897 Nicholas II 15 Roubles Gold', 'Tsar Nicholas II', 'St. Petersburg', 'Au', 0.900, 12.90, 24.6, 2200, 3],
-        ['WLD-07', 'World Bullion', '1828 Russian 3 Roubles Ural Platinum', 'Tsar Nicholas I', 'St. Petersburg', 'Pt', 0.970, 10.36, 23.3, 4900, 4],
-        ['WLD-08', 'World Bullion', '1986 US Platinum Eagle Trial Strike', 'John Mercanti', 'West Point', 'Pt', 0.9995, 31.12, 32.7, 19500, 5],
-        ['WLD-09', 'World Bullion', '1871 Meiji Year 4 Gold 20 Yen', 'Emperor Meiji', 'Osaka Mint', 'Au', 0.900, 33.33, 35.06, 38000, 5],
-        ['WLD-10', 'World Bullion', '1979 Canadian Gold Maple Leaf .999', 'Royal Canadian Mint', 'Ottawa', 'Au', 0.999, 31.10, 30.0, 2850, 1],
-        ['WLD-11', 'World Bullion', '1982 Chinese Gold Panda 1 oz', 'People\'s Bank of China', 'Shenyang', 'Au', 0.999, 31.10, 32.0, 3600, 3],
-        ['WLD-12', 'World Bullion', '1915 Austrian 4 Ducats Restrike', 'Franz Joseph I', 'Vienna', 'Au', 0.986, 13.96, 39.5, 1320, 1],
-        ['WLD-13', 'World Bullion', '1989 Vienna Philharmonic 1 oz Gold', 'Austrian Mint', 'Vienna', 'Au', 0.9999, 31.10, 37.0, 2820, 1],
-        ['WLD-14', 'World Bullion', '1904 French 100 Francs Angel Gold', 'Third Republic', 'Paris', 'Au', 0.900, 32.25, 35.0, 3250, 2]
+        // --- WORLD BULLION (32 COINS) ---
+        ['WLD-01', 'World Bullion', '1817 George III Pistrucci Gold Sovereign', 'Benedetto Pistrucci', 'Royal Mint London', 'Au', 0.917, 7.98, 22.05, 2900, 2],
+        ['WLD-02', 'World Bullion', '1839 Victoria Una and the Lion £5 Gold', 'William Wyon', 'Royal Mint London', 'Au', 0.917, 39.94, 38.0, 175000, 5],
+        ['WLD-03', 'World Bullion', '1847 Victoria Gothic Crown Silver', 'William Wyon', 'Royal Mint London', 'Ag', 0.925, 28.28, 38.6, 8800, 4],
+        ['WLD-04', 'World Bullion', '1933 George V British Penny', 'King George V', 'Royal Mint London', 'Cu', 0.955, 9.45, 30.8, 125000, 5],
+        ['WLD-05', 'World Bullion', '1937 Edward VIII Pattern Sovereign', 'King Edward VIII', 'Royal Mint London', 'Au', 0.917, 7.98, 22.05, 240000, 5],
+        ['WLD-06', 'World Bullion', '1897 Nicholas II Russian 15 Roubles Gold', 'Tsar Nicholas II', 'St. Petersburg', 'Au', 0.900, 12.90, 24.6, 2350, 3],
+        ['WLD-07', 'World Bullion', '1902 Russian 37.5 Roubles Gold', 'Tsar Nicholas II', 'St. Petersburg', 'Au', 0.900, 32.26, 33.5, 92000, 5],
+        ['WLD-08', 'World Bullion', '1921 Mexican 50 Pesos Centenario Gold', 'Estados Unidos Mexicanos', 'Mexico City', 'Au', 0.900, 41.67, 37.0, 4850, 2],
+        ['WLD-09', 'World Bullion', '1949 Mexican Onza Troy Silver', 'Casa de Moneda', 'Mexico City', 'Ag', 0.925, 33.62, 40.0, 280, 1],
+        ['WLD-10', 'World Bullion', '1967 South African Krugerrand Gold', 'South African Mint', 'Pretoria', 'Au', 0.917, 33.93, 32.7, 4100, 2],
+        ['WLD-11', 'World Bullion', '1979 Canadian Gold Maple Leaf', 'Royal Canadian Mint', 'Ottawa', 'Au', 0.999, 31.10, 30.0, 3950, 1],
+        ['WLD-12', 'World Bullion', '1982 Chinese Gold Panda (1 oz)', 'Peoples Bank of China', 'Shenyang', 'Au', 0.999, 31.10, 32.0, 4600, 3],
+        ['WLD-13', 'World Bullion', '1986 American Gold Eagle (Roman Numerals)', 'Augustus Saint-Gaudens', 'West Point', 'Au', 0.9167, 33.93, 32.7, 4200, 2],
+        ['WLD-14', 'World Bullion', '1986 American Silver Eagle', 'Adolph A. Weinman', 'San Francisco', 'Ag', 0.999, 31.10, 40.6, 135, 1],
+        ['WLD-15', 'World Bullion', '1986 Platinum Trial Strike', 'John Mercanti', 'West Point', 'Pt', 0.9995, 31.12, 32.7, 22000, 5],
+        ['WLD-16', 'World Bullion', '1997 American Platinum Eagle', 'John Mercanti', 'West Point', 'Pt', 0.9995, 31.12, 32.7, 1850, 2],
+        ['WLD-17', 'World Bullion', '1989 Austrian Gold Philharmonic', 'Thomas Pesendorfer', 'Vienna', 'Au', 0.9999, 31.10, 37.0, 3920, 1],
+        ['WLD-18', 'World Bullion', '1996 Australian Gold Kangaroo', 'Perth Mint', 'Perth', 'Au', 0.9999, 31.10, 32.6, 3980, 1],
+        ['WLD-19', 'World Bullion', '1990 Australian Silver Kookaburra', 'Perth Mint', 'Perth', 'Ag', 0.999, 31.10, 40.6, 120, 1],
+        ['WLD-20', 'World Bullion', '1987 British Gold Britannia', 'Philip Nathan', 'Royal Mint Llantrisant', 'Au', 0.917, 34.05, 32.69, 4050, 2],
+        ['WLD-21', 'World Bullion', '1995 Isle of Man Platinum Noble', 'Pobjoy Mint', 'Tadworth', 'Pt', 0.9995, 31.10, 32.7, 1750, 2],
+        ['WLD-22', 'World Bullion', '1871 Meiji Year 4 Japanese 20 Yen Gold', 'Emperor Meiji', 'Osaka Mint', 'Au', 0.900, 33.33, 35.06, 42000, 5],
+        ['WLD-23', 'World Bullion', '1870 Japanese 1 Yen Silver', 'Emperor Meiji', 'Osaka Mint', 'Ag', 0.900, 26.96, 38.58, 1250, 3],
+        ['WLD-24', 'World Bullion', '1912 China Sun Yat-sen Dollar', 'Republic of China', 'Nanking', 'Ag', 0.900, 26.80, 39.0, 980, 2],
+        ['WLD-25', 'World Bullion', '1914 Yuan Shikai Fat Man Dollar', 'Republic of China', 'Tientsin', 'Ag', 0.890, 26.70, 39.0, 460, 1],
+        ['WLD-26', 'World Bullion', '1898 Manchurian Dragon Dollar', 'Emperor Guangxu', 'Kirin', 'Ag', 0.900, 26.90, 39.5, 4800, 4],
+        ['WLD-27', 'World Bullion', '1928 Kweichow Auto Dollar', 'Governor Zhou Xicheng', 'Kweiyang', 'Ag', 0.880, 25.80, 39.0, 16500, 4],
+        ['WLD-28', 'World Bullion', '1862 British India Victoria Mohur', 'Queen Victoria', 'Calcutta', 'Au', 0.917, 11.66, 26.0, 3200, 3],
+        ['WLD-29', 'World Bullion', '1911 Canadian Silver Dollar Pattern', 'George V', 'Ottawa', 'Ag', 0.925, 23.33, 36.0, 115000, 5],
+        ['WLD-30', 'World Bullion', '1935 Canadian Voyageur Dollar', 'Emanuel Hahn', 'Ottawa', 'Ag', 0.800, 23.33, 36.0, 110, 1],
+        ['WLD-31', 'World Bullion', '1966 Bahamian $100 Gold', 'Elizabeth II', 'Royal Mint London', 'Au', 0.917, 39.94, 36.0, 4950, 2],
+        ['WLD-32', 'World Bullion', '2007 Canadian 100kg Gold Maple Tribute', 'Royal Canadian Mint', 'Ottawa', 'Au', 0.99999, 100.00, 50.0, 14500, 4]
       ];
 
       const CATALOG = RAW_CATALOG.map((row) => ({
@@ -822,25 +937,35 @@
         CATALOG_BY_ID[c.templateId] = c;
       });
 
-      const MINT_ERRORS = [
-        'Standard Strike',
-        'Doubled Die Obverse',
-        'Off-Center Strike',
-        'Curved Clipped Planchet',
-        'Full Mirror Brockage',
-        'Die Overdate',
-        '180° Medallic Rotation'
+      /* =========================================================================
+         4. 18 MINT ERRORS & FORENSIC TELEMETRY RULES
+         ========================================================================= */
+      const MINT_ERROR_DEFS = [
+        { name: 'Standard Strike', mult: 1.0, weightFactor: 1.0, diamFactor: 1.0 },
+        { name: 'Doubled Die Obverse (DDO)', mult: 2.4, weightFactor: 1.0, diamFactor: 1.0 },
+        { name: 'Doubled Die Reverse (DDR)', mult: 2.1, weightFactor: 1.0, diamFactor: 1.0 },
+        { name: 'Off-Center Strike (35%)', mult: 2.8, weightFactor: 1.0, diamFactor: 1.10 },
+        { name: 'Curved Clipped Planchet', mult: 1.9, weightFactor: 0.88, diamFactor: 0.98 },
+        { name: 'Full Mirror Brockage', mult: 3.6, weightFactor: 1.0, diamFactor: 1.02 },
+        { name: 'Die Overdate / Overstrike', mult: 2.3, weightFactor: 1.0, diamFactor: 1.0 },
+        { name: '180° Medallic Coin-Turn Rotation', mult: 1.75, weightFactor: 1.0, diamFactor: 1.0 },
+        { name: 'Wrong Planchet Strike (Off-Metal)', mult: 5.5, weightFactor: 0.74, diamFactor: 0.91 },
+        { name: 'Broadstrike (Out-of-Collar)', mult: 2.2, weightFactor: 1.0, diamFactor: 1.15 },
+        { name: 'Split Planchet (Before Strike)', mult: 2.5, weightFactor: 0.58, diamFactor: 1.0 },
+        { name: 'Heavy Rim Cud / Retained Die Break', mult: 2.6, weightFactor: 1.06, diamFactor: 1.02 },
+        { name: 'Die Clash (Ghosted Transfer)', mult: 1.85, weightFactor: 1.0, diamFactor: 1.0 },
+        { name: 'Struck-Through Grease', mult: 1.6, weightFactor: 1.0, diamFactor: 1.0 },
+        { name: 'Mule Strike (Mismatched Dies)', mult: 6.5, weightFactor: 1.0, diamFactor: 1.0 },
+        { name: 'Triple-Struck Flip-Over', mult: 4.2, weightFactor: 1.0, diamFactor: 1.08 },
+        { name: 'Indent / Bonded Pair', mult: 3.4, weightFactor: 1.28, diamFactor: 1.05 },
+        { name: 'Repunched Mintmark (RPM)', mult: 1.65, weightFactor: 1.0, diamFactor: 1.0 }
       ];
 
-      const ERROR_MULTIPLIERS = {
-        'Standard Strike': 1.0,
-        'Doubled Die Obverse': 1.75,
-        'Off-Center Strike': 1.55,
-        'Curved Clipped Planchet': 1.35,
-        'Full Mirror Brockage': 2.25,
-        'Die Overdate': 1.65,
-        '180° Medallic Rotation': 1.45
-      };
+      const MINT_ERRORS = MINT_ERROR_DEFS.map((e) => e.name);
+      const ERROR_BY_NAME = {};
+      MINT_ERROR_DEFS.forEach((e) => {
+        ERROR_BY_NAME[e.name] = e;
+      });
 
       const CRUST_PROFILES = [
         'Calcareous Desert Patina',
@@ -856,69 +981,58 @@
         'Iridescent Rainbow Rim',
         'Blast White Mint Luster',
         'Deep Steel-Blue Patina',
-        'Goldenrusset Cameo',
+        'Golden-Russet Cameo',
         'Untouched Tomb Surfaces'
       ];
 
+      /* =========================================================================
+         5. PHYSICAL BULLION BARS (1 oz TO 10 kg) & HALLMARK DEFINITIONS
+         ========================================================================= */
+      const BAR_SIZES = [
+        { key: '1oz', label: '1 oz', oz: 1.0, kg: 0.0311035 },
+        { key: '10oz', label: '10 oz', oz: 10.0, kg: 0.311035 },
+        { key: '100oz', label: '100 oz', oz: 100.0, kg: 3.11035 },
+        { key: '1kg', label: '1 kg', oz: 32.1507, kg: 1.0 },
+        { key: '2kg', label: '2 kg', oz: 64.3015, kg: 2.0 },
+        { key: '5kg', label: '5 kg', oz: 160.7537, kg: 5.0 },
+        { key: '10kg', label: '10 kg', oz: 321.5075, kg: 10.0 }
+      ];
+
+      const BAR_SIZE_BY_KEY = {};
+      BAR_SIZES.forEach((b) => {
+        BAR_SIZE_BY_KEY[b.key] = b;
+      });
+
+      const BAR_HALLMARKS = [
+        { name: 'Engelhard Vintage Poured', premium: 0.18 },
+        { name: 'Johnson Matthey', premium: 0.14 },
+        { name: 'PAMP Suisse Fortuna', premium: 0.08 },
+        { name: 'Valcambi CombiBar', premium: 0.07 },
+        { name: 'Perth Mint Cast', premium: 0.06 },
+        { name: 'Scottsdale Stacker', premium: 0.06 },
+        { name: 'Generic Refinery Cast', premium: 0.01 }
+      ];
+
+      const HALLMARK_BY_NAME = {};
+      BAR_HALLMARKS.forEach((h) => {
+        HALLMARK_BY_NAME[h.name] = h;
+      });
+
       const REGISTRY_SETS = [
-        {
-          id: 'SET-ROMAN',
-          name: 'Imperial & Republican Rome',
-          era: 'Roman',
-          targetCount: 10,
-          bonusDesc: '+10% Consignment Sale Payouts',
-          bonusType: 'consign',
-          bonusVal: 0.10
-        },
-        {
-          id: 'SET-GREEK',
-          name: 'Hellenistic & Archaic Masters',
-          era: 'Greek',
-          targetCount: 8,
-          bonusDesc: '-20% TPG Grading Fees',
-          bonusType: 'tpg',
-          bonusVal: 0.20
-        },
-        {
-          id: 'SET-SHIPWRECK',
-          name: 'Sunken Treasure & Fleet Cobs',
-          era: 'Shipwreck',
-          targetCount: 8,
-          bonusDesc: '+12% Bullion Refinery Melt Yield',
-          bonusType: 'melt',
-          bonusVal: 0.12
-        },
-        {
-          id: 'SET-MEDIEVAL',
-          name: 'Crusader & Feudal Gold/Silver',
-          era: 'Medieval',
-          targetCount: 8,
-          bonusDesc: '-5% Steel Micro-Needle Slip Risk',
-          bonusType: 'steady',
-          bonusVal: 0.05
-        },
-        {
-          id: 'SET-US',
-          name: 'American Rarities & Key Dates',
-          era: 'US Classic',
-          targetCount: 10,
-          bonusDesc: '+12% Consignment Sale Payouts',
-          bonusType: 'consign',
-          bonusVal: 0.12
-        },
-        {
-          id: 'SET-BULLION',
-          name: 'Sovereign World Bullion Vault',
-          era: 'World Bullion',
-          targetCount: 8,
-          bonusDesc: '+15% Bullion Refinery Melt Yield',
-          bonusType: 'melt',
-          bonusVal: 0.15
-        }
+        { id: 'SET-ROMAN', name: 'Imperial & Republican Rome', era: 'Roman', targetCount: 15, bonusDesc: '+10% Consignment Sale Payouts', bonusType: 'consign', bonusVal: 0.10 },
+        { id: 'SET-GREEK', name: 'Hellenistic & Archaic Masters', era: 'Greek', targetCount: 14, bonusDesc: '-20% TPG Grading Fees', bonusType: 'tpg', bonusVal: 0.20 },
+        { id: 'SET-SHIPWRECK', name: 'Sunken Treasure & Fleet Cobs', era: 'Shipwreck', targetCount: 14, bonusDesc: '+12% Bullion Refinery Melt Yield', bonusType: 'melt', bonusVal: 0.12 },
+        { id: 'SET-MEDIEVAL', name: 'Crusader & Feudal Gold/Silver', era: 'Medieval', targetCount: 14, bonusDesc: '-5% Steel Micro-Needle Slip Risk', bonusType: 'steady', bonusVal: 0.05 },
+        { id: 'SET-US', name: 'American Rarities & Key Dates', era: 'US Classic', targetCount: 15, bonusDesc: '+12% Consignment Sale Payouts', bonusType: 'consign', bonusVal: 0.12 },
+        { id: 'SET-BULLION', name: 'Sovereign World Bullion Vault', era: 'World Bullion', targetCount: 14, bonusDesc: '+15% Bullion Refinery Melt Yield', bonusType: 'melt', bonusVal: 0.15 },
+        { id: 'SET-GOLD', name: 'Aureus & Sovereign Gold Cabinet', filterType: 'metal', filterVal: 'Au', targetCount: 20, bonusDesc: '+15% Consignment Sale Payouts', bonusType: 'consign', bonusVal: 0.15 },
+        { id: 'SET-SILVER', name: 'Crown & Tetradrachm Silver Cabinet', filterType: 'metal', filterVal: 'Ag', targetCount: 25, bonusDesc: '+10% Bullion Refinery Melt Yield', bonusType: 'melt', bonusVal: 0.10 },
+        { id: 'SET-GRAILS', name: 'Museum R5 Ultra-Rarities', filterType: 'rarity', filterVal: 5, targetCount: 12, bonusDesc: '+20% Consignment Sale Payouts', bonusType: 'consign', bonusVal: 0.20 },
+        { id: 'SET-PLATINUM', name: 'Platinum & Exotic Trials', filterType: 'metal', filterVal: 'Pt', targetCount: 4, bonusDesc: '-15% TPG Grading Fees', bonusType: 'tpg', bonusVal: 0.15 }
       ];
 
       /* =========================================================================
-         4. PROCEDURAL COIN GENERATOR & VALUATION ENGINE
+         6. PROCEDURAL COIN & BULLION BAR GENERATORS
          ========================================================================= */
       let uidCounter = Date.now() % 100000;
       function makeId(prefix) {
@@ -942,7 +1056,7 @@
         const pool = eraFilter && eraFilter !== 'All'
           ? CATALOG.filter((c) => c.era === eraFilter)
           : CATALOG;
-        const weights = pool.map((c) => Math.pow(6 - c.rarity, 2.1));
+        const weights = pool.map((c) => Math.pow(6 - c.rarity, 2.0));
         const total = weights.reduce((a, b) => a + b, 0);
         let r = Math.random() * total;
         for (let i = 0; i < pool.length; i += 1) {
@@ -970,26 +1084,36 @@
           ? Math.max(0, Math.min(100, Math.round(opts.crustLevel)))
           : Math.floor(Math.random() * 88);
 
-        const mintError = opts.mintError
+        const mintError = opts.mintError && ERROR_BY_NAME[opts.mintError]
           ? opts.mintError
-          : (Math.random() < 0.16
+          : (Math.random() < 0.22
             ? MINT_ERRORS[1 + Math.floor(Math.random() * (MINT_ERRORS.length - 1))]
             : 'Standard Strike');
 
-        // Counterfeits exhibit underweight cast/plated anomalies or depleted precious metal purity
+        const errDef = ERROR_BY_NAME[mintError] || MINT_ERROR_DEFS[0];
+
+        // Wrong Planchet Strike shifts metal/purity legitimately without being a counterfeit!
+        let actualMetal = tpl.metal;
+        let basePurity = tpl.stdPurity;
+        if (mintError === 'Wrong Planchet Strike (Off-Metal)' && !isCounterfeit) {
+          const altMetals = ['Ag', 'Cu', 'Au'].filter((m) => m !== tpl.metal);
+          actualMetal = altMetals[Math.floor(Math.random() * altMetals.length)];
+          basePurity = actualMetal === 'Au' ? 0.900 : (actualMetal === 'Ag' ? 0.900 : 0.950);
+        }
+
         const weightJitter = isCounterfeit
           ? (0.76 + Math.random() * 0.14)
-          : (0.985 + Math.random() * 0.03);
+          : errDef.weightFactor * (0.985 + Math.random() * 0.03);
         const purityJitter = isCounterfeit
           ? Math.max(0.05, tpl.stdPurity * (0.35 + Math.random() * 0.40))
-          : Math.min(0.9999, Math.max(0.01, tpl.stdPurity * (0.992 + Math.random() * 0.014)));
+          : Math.min(0.99999, Math.max(0.01, basePurity * (0.993 + Math.random() * 0.012)));
         const diamJitter = isCounterfeit
-          ? (1.02 + Math.random() * 0.04)
-          : (0.994 + Math.random() * 0.012);
+          ? (1.03 + Math.random() * 0.04)
+          : errDef.diamFactor * (0.994 + Math.random() * 0.012);
 
         const bronzeDisease = typeof opts.bronzeDisease === 'boolean'
           ? opts.bronzeDisease
-          : (tpl.metal === 'Cu' && !isCounterfeit && Math.random() < 0.24);
+          : (actualMetal === 'Cu' && !isCounterfeit && Math.random() < 0.24);
 
         return {
           id: makeId('COIN'),
@@ -998,7 +1122,7 @@
           name: tpl.name,
           ruler: tpl.ruler,
           mint: tpl.mint,
-          metal: tpl.metal,
+          metal: actualMetal,
           stdPurity: tpl.stdPurity,
           measuredPurity: Number(purityJitter.toFixed(4)),
           stdWeight: tpl.stdWeight,
@@ -1022,15 +1146,40 @@
         };
       }
 
+      function createBullionBar(metal, sizeKey, hallmarkName) {
+        const validMetal = ['Au', 'Ag', 'Pt', 'Cu'].includes(metal) ? metal : 'Au';
+        const sizeDef = BAR_SIZE_BY_KEY[sizeKey] || BAR_SIZES[0];
+        const hmDef = (hallmarkName && HALLMARK_BY_NAME[hallmarkName])
+          ? HALLMARK_BY_NAME[hallmarkName]
+          : BAR_HALLMARKS[Math.floor(Math.random() * BAR_HALLMARKS.length)];
+
+        const serial = validMetal + '-' + Math.floor(100000 + Math.random() * 899999);
+        return {
+          id: makeId('BAR'),
+          serial: serial,
+          metal: validMetal,
+          sizeKey: sizeDef.key,
+          sizeLabel: sizeDef.label,
+          oz: sizeDef.oz,
+          kg: sizeDef.kg,
+          purity: validMetal === 'Cu' ? 0.999 : 0.9999,
+          hallmark: hmDef.name,
+          premium: hmDef.premium
+        };
+      }
+
+      function calculateBarValue(bar, spot) {
+        const spotPerOz = Number(spot[bar.metal]) || 0;
+        const rawMelt = bar.oz * spotPerOz;
+        const total = rawMelt * (1 + (bar.premium || 0));
+        return Number(total.toFixed(2));
+      }
+
       function calculateMeltValue(coin, spot) {
         const ozWeight = coin.actualWeight / 31.1035;
         const pureOz = ozWeight * coin.measuredPurity;
-        if (coin.metal === 'Au') return pureOz * spot.Au;
-        if (coin.metal === 'Ag') return pureOz * spot.Ag;
-        if (coin.metal === 'Pt') return pureOz * spot.Pt;
-        // Cu spot is quoted per avoirdupois lb (453.592g)
-        const pureLbs = (coin.actualWeight / 453.592) * coin.measuredPurity;
-        return Math.max(0.25, pureLbs * spot.Cu);
+        const spotPerOz = Number(spot[coin.metal]) || 0;
+        return Math.max(0.10, pureOz * spotPerOz);
       }
 
       function calculateBookValue(coin, spot) {
@@ -1038,9 +1187,9 @@
         if (coin.isCounterfeit) {
           return Math.max(1.5, Number((melt * 0.4).toFixed(2)));
         }
-        // Grade curve: VF-35 = 1.0x baseVal, MS-65 = ~2.6x, MS-70 = ~4.2x
         const gradeMult = Math.pow(coin.grade / 35, 1.48);
-        const errorMult = ERROR_MULTIPLIERS[coin.mintError] || 1.0;
+        const errDef = ERROR_BY_NAME[coin.mintError] || MINT_ERROR_DEFS[0];
+        const errorMult = errDef.mult || 1.0;
         const slabMult = coin.slabbed ? 1.32 : 1.0;
         const detailsMult = coin.detailsFlag ? 0.48 : 1.0;
         const crustPenalty = coin.crustLevel > 25 ? 0.65 : 1.0;
@@ -1050,81 +1199,8 @@
       }
 
       /* =========================================================================
-         5. GAME STATE & INITIALIZATION
+         7. GAME STATE, MARKET GENERATORS & SAFE MIGRATION
          ========================================================================= */
-      function createDefaultState() {
-        const starterCoin = createCoin({
-          templateId: 'ROM-15',
-          grade: 42,
-          crustLevel: 44,
-          isCounterfeit: false,
-          bronzeDisease: false
-        });
-
-        const state = {
-          day: 1,
-          cash: 1250.00,
-          activeTab: 'source',
-          benchFilter: 'all',
-          codexEraFilter: 'All',
-          selectedCoinId: starterCoin.id,
-          godOpen: false,
-          godXray: false,
-          godSteadyHands: false,
-          godFreeMode: false,
-          godSpawnTemplate: CATALOG[0].templateId,
-          godSpawnError: 'Standard Strike',
-          godSpawnGrade: 63,
-          godSpawnCrust: 0,
-          godSpotMetal: 'Au',
-          godSpotCustom: 2680,
-          bargainTimer: 20,
-          sniperTimer: 20,
-          statusText: 'Vault initialized. Acquire uncleaned hoards, 20s rotating bargain sleepers, or bullion lots in SOURCE.',
-          statusTone: 'info',
-          spot: {
-            Au: 2680.00,
-            Ag: 31.40,
-            Pt: 985.00,
-            Cu: 4.35,
-            AuDelta: 0.42,
-            AgDelta: -0.18,
-            PtDelta: 0.65,
-            CuDelta: 0.12
-          },
-          bullionHoldings: {
-            Au: 0,
-            Ag: 0,
-            Pt: 0,
-            Cu: 0
-          },
-          bullionMarketLots: [],
-          tray: [starterCoin],
-          tpgQueue: [],
-          hoards: [],
-          clearance: [],
-          consignments: [],
-          sniperAuctions: [],
-          exchangeParcels: [],
-          discoveredIds: [],
-          stats: {
-            coinsCleaned: 0,
-            coinsAttributed: 0,
-            fakesCaught: 0,
-            slabsEarned: 0,
-            totalSales: 0,
-            totalRevenue: 0,
-            coinsMelted: 0
-          }
-        };
-
-        refreshSourceMarket(state);
-        refreshBargainBin(state);
-        refreshBullionMarketLots(state);
-        refreshSniperFloor(state);
-        return state;
-      }
-
       const BARGAIN_ALIASES = [
         'Unidentified Heavy Ancient Slug',
         'Mislabeled World Token (Estate Lot)',
@@ -1136,9 +1212,19 @@
         'Salt-Caked Galleon Fragment'
       ];
 
-      function refreshBargainBin(state) {
-        state.clearance = [];
+      const AI_DEALERS = [
+        'Aurelia Numismatics',
+        'Vatican Vaults',
+        'Heritage Desk #4',
+        'Geneva Bullion AG',
+        'Potosi Syndicate',
+        'Kyoto Rare Coin'
+      ];
+
+      function refreshBargainAndSniperLots(state) {
+        state.bargainLots = [];
         for (let i = 0; i < 4; i += 1) {
+          const isSniper = i >= 2; // 2 Direct Sleeper Cherry-Picks + 2 Live Sniper Auctions = 4 Revolving Lots
           const mode = i % 3;
           let coin;
           let labelTag;
@@ -1159,7 +1245,7 @@
               crustLevel: Math.floor(Math.random() * 25),
               attributed: false
             });
-            labelTag = 'MISLABELED FLIP';
+            labelTag = 'MISLABELED GRADE/ID';
             aliasTitle = `Mislabeled: "${decoy.name}"`;
             discount = 0.45 + Math.random() * 0.45;
           } else {
@@ -1174,137 +1260,24 @@
 
           const book = calculateBookValue(coin, state.spot);
           const askPrice = Math.max(12, Number((book * (1 - discount)).toFixed(2)));
-          state.clearance.push({
-            id: makeId('CLR'),
-            coin,
-            labelTag,
-            aliasTitle,
+          state.bargainLots.push({
+            id: makeId('BRG'),
+            kind: isSniper ? 'sniper' : 'sleeper',
+            coin: coin,
+            labelTag: labelTag,
+            aliasTitle: aliasTitle,
             discountPct: Math.round(discount * 100),
-            askPrice
+            askPrice: askPrice,
+            currentBid: askPrice,
+            playerBid: 0,
+            highBidder: isSniper ? AI_DEALERS[Math.floor(Math.random() * AI_DEALERS.length)] : 'DIRECT BUY',
+            maxAiCap: Number((book * (0.85 + Math.random() * 0.35)).toFixed(2))
           });
         }
         state.bargainTimer = 20;
       }
 
-      function refreshBullionMarketLots(state) {
-        const specs = [
-          { metal: 'Au', label: '1 oz Good-Delivery Gold Bar', qty: 1, unit: 'oz', spread: 0.96 + Math.random() * 0.08 },
-          { metal: 'Au', label: '5 oz Swiss Assay Gold Ingot', qty: 5, unit: 'oz', spread: 0.94 + Math.random() * 0.09 },
-          { metal: 'Ag', label: '100 oz COMEX Silver Bar', qty: 100, unit: 'oz', spread: 0.92 + Math.random() * 0.12 },
-          { metal: 'Ag', label: '500 oz Junk Silver Monster Bag', qty: 500, unit: 'oz', spread: 0.88 + Math.random() * 0.14 },
-          { metal: 'Pt', label: '2 oz Johnson Matthey Platinum Bar', qty: 2, unit: 'oz', spread: 0.93 + Math.random() * 0.10 },
-          { metal: 'Cu', label: '250 lb Industrial Copper Cathode Lot', qty: 250, unit: 'lbs', spread: 0.90 + Math.random() * 0.15 }
-        ];
-        state.bullionMarketLots = specs.map((s) => {
-          const spotUnit = state.spot[s.metal];
-          const price = Number((spotUnit * s.qty * s.spread).toFixed(2));
-          const vsSpotPct = Math.round((s.spread - 1) * 100);
-          return {
-            id: makeId('BUL'),
-            metal: s.metal,
-            label: s.label,
-            qty: s.qty,
-            unit: s.unit,
-            price,
-            vsSpotPct
-          };
-        });
-      }
-
-      function refreshSniperFloor(state) {
-        const AI_DEALERS = ['Aurelia Numismatics', 'Vatican Vaults', 'Heritage Desk #4', 'Geneva Bullion AG', 'Potosi Syndicate'];
-        state.sniperAuctions = [];
-        for (let i = 0; i < 4; i += 1) {
-          const c = createCoin({
-            crustLevel: Math.floor(Math.random() * 20),
-            attributed: true,
-            weighed: true,
-            xrfScanned: true,
-            slabbed: Math.random() < 0.35
-          });
-          const book = calculateBookValue(c, state.spot);
-          const startBid = Math.max(15, Number((book * (0.35 + Math.random() * 0.25)).toFixed(2)));
-          state.sniperAuctions.push({
-            id: makeId('SNP'),
-            coin: c,
-            currentBid: startBid,
-            playerBid: 0,
-            highBidder: AI_DEALERS[Math.floor(Math.random() * AI_DEALERS.length)],
-            maxAiCap: Number((book * (0.85 + Math.random() * 0.30)).toFixed(2))
-          });
-        }
-        state.sniperTimer = 20;
-      }
-
-      function resolveSniperCycle() {
-        let wonCount = 0;
-        gameState.sniperAuctions.forEach((auc) => {
-          if (auc.highBidder === 'YOU') {
-            gameState.tray.unshift(auc.coin);
-            wonCount += 1;
-          }
-        });
-        refreshSniperFloor(gameState);
-        if (wonCount > 0) {
-          setStatus(`20s Sniper Hammer: Won ${wonCount} lot(s) — delivered to Bench! 4 new lots rotated in.`, 'good');
-        }
-      }
-
-      function computeConsignmentOutcome(coin) {
-        const gradeBonus = Math.max(0, (coin.grade - 30) * 1.1);
-        const slabBonus = coin.slabbed ? 22 : 0;
-        const errorBonus = coin.mintError !== 'Standard Strike' ? 18 : 0;
-        const roll = Math.random();
-
-        let tier = 'Standard Collector Sale';
-        let pct = 85 + Math.random() * 35 + gradeBonus + slabBonus + errorBonus;
-        let whaleName = ['Dr. Vance', 'Baroness Roth', 'Old Boston Collector', 'Zurich Numismatic Fund'][Math.floor(Math.random() * 4)];
-
-        if (roll < 0.018 && (coin.grade >= 62 || coin.slabbed || coin.rarity >= 4)) {
-          tier = 'SUPER WHALE RECORD FRENZY';
-          const gradeFactor = Math.min(1, Math.max(0.15, (coin.grade - 45) / 25));
-          pct = 500 + Math.floor((Math.random() * 0.65 + gradeFactor * 0.35) * 2833);
-          pct = Math.min(3333, Math.max(500, pct));
-          whaleName = ['Sovereign Museum Syndicate', 'Anonymous Gulf Mega-Whale', 'Geneva Dynasty Vault', 'Kyoto Imperial Foundation'][Math.floor(Math.random() * 4)];
-        } else if (roll < 0.11) {
-          tier = 'BIDDING FRENZY';
-          pct = 220 + Math.floor(Math.random() * 275);
-          whaleName = ['Tokyo Private Whale', 'Monaco Trophy Syndicate', 'Manhattan Hedge Collector'][Math.floor(Math.random() * 3)];
-        } else if (roll < 0.28) {
-          tier = 'COLLECTOR BID WAR';
-          pct = 140 + Math.floor(Math.random() * 80);
-          whaleName = ['Heritage Floor Syndicate', 'Lugano Registry Whale', 'London Rare Coin Trust'][Math.floor(Math.random() * 3)];
-        }
-
-        return {
-          pct: Math.round(pct),
-          tier,
-          whaleName
-        };
-      }
-
-      function settleConsignmentLot(lot) {
-        const bonuses = getActiveBonuses();
-        const book = calculateBookValue(lot.coin, gameState.spot);
-        const outcome = computeConsignmentOutcome(lot.coin);
-        const rawSale = Math.max(lot.askPrice, Number((book * (outcome.pct / 100)).toFixed(2)));
-        const payout = Number((rawSale * (1 + bonuses.consignBonus)).toFixed(2));
-        const finalPct = Math.round((payout / Math.max(1, book)) * 100);
-
-        gameState.cash = Number((gameState.cash + payout).toFixed(2));
-        gameState.stats.totalSales += 1;
-        gameState.stats.totalRevenue = Number((gameState.stats.totalRevenue + payout).toFixed(2));
-
-        return {
-          coinName: lot.coin.name,
-          payout,
-          finalPct,
-          tier: outcome.tier,
-          whaleName: outcome.whaleName
-        };
-      }
-
-      function refreshSourceMarket(state) {
+      function refreshSourceHoards(state) {
         const eras = ['Roman', 'Greek', 'Shipwreck', 'Medieval', 'US Classic', 'World Bullion'];
         state.hoards = [];
         for (let i = 0; i < 4; i += 1) {
@@ -1315,7 +1288,7 @@
           let sumBase = 0;
           for (let j = 0; j < count; j += 1) {
             const c = createCoin({
-              era,
+              era: era,
               crustLevel: 48 + Math.floor(Math.random() * 50),
               attributed: false
             });
@@ -1327,27 +1300,111 @@
           state.hoards.push({
             id: makeId('HRD'),
             title: `${era} Detectorist Matrix Lot #${100 + state.day * 4 + i}`,
-            era,
-            count,
+            era: era,
+            count: count,
             grossWeight: Number(grossWeight.toFixed(1)),
             crustProfile: CRUST_PROFILES[Math.floor(Math.random() * CRUST_PROFILES.length)],
-            price,
-            coins
+            price: price,
+            coins: coins
           });
         }
+      }
+
+      function createDefaultState() {
+        const starterCoin = createCoin({
+          templateId: 'ROM-23',
+          grade: 42,
+          crustLevel: 44,
+          mintError: 'Standard Strike',
+          isCounterfeit: false,
+          bronzeDisease: false
+        });
+
+        const state = {
+          day: 1,
+          cash: 2500.00,
+          activeTab: 'source',
+          benchFilter: 'all',
+          codexEraFilter: 'All',
+          selectedCoinId: starterCoin.id,
+          godOpen: false,
+          godXray: false,
+          godSteadyHands: false,
+          godFreeMode: false,
+          godSpawnTemplate: CATALOG[0].templateId,
+          godSpawnError: 'Standard Strike',
+          godSpawnGrade: 64,
+          godSpawnCrust: 0,
+          godBarMetal: 'Au',
+          godBarSize: '10kg',
+          godBarHallmark: 'RANDOM',
+          godSpotAu: 3645.00,
+          godSpotAg: 44.20,
+          godSpotPt: 1330.00,
+          godSpotCu: 0.38,
+          bargainTimer: 20,
+          statusText: 'Vault initialized. 200-Coin Catalog, 18 Errors, Physical Bullion Bars & 20s Live Auctions online.',
+          statusTone: 'info',
+          spot: {
+            Au: 3645.00,
+            Ag: 44.20,
+            Pt: 1330.00,
+            Cu: 0.38,
+            AuDelta: 0.45,
+            AgDelta: 0.82,
+            PtDelta: -0.24,
+            CuDelta: 0.15
+          },
+          bars: [
+            createBullionBar('Ag', '10oz', 'Engelhard Vintage Poured')
+          ],
+          tray: [starterCoin],
+          tpgQueue: [],
+          hoards: [],
+          bargainLots: [],
+          auctionWall: [],
+          exchangeParcels: [],
+          discoveredIds: [],
+          stats: {
+            coinsCleaned: 0,
+            coinsAttributed: 0,
+            fakesCaught: 0,
+            slabsEarned: 0,
+            totalSales: 0,
+            totalRevenue: 0,
+            coinsMelted: 0,
+            barsTraded: 0
+          }
+        };
+
+        refreshSourceHoards(state);
+        refreshBargainAndSniperLots(state);
+        return state;
+      }
+
+      function sanitizeState(raw) {
+        const base = createDefaultState();
+        if (!raw || typeof raw !== 'object') return base;
+        const merged = Object.assign(base, raw);
+        merged.spot = Object.assign(base.spot, raw.spot || {});
+        merged.stats = Object.assign(base.stats, raw.stats || {});
+        if (!Array.isArray(merged.bars)) merged.bars = [];
+        if (!Array.isArray(merged.tray)) merged.tray = [];
+        if (!Array.isArray(merged.tpgQueue)) merged.tpgQueue = [];
+        if (!Array.isArray(merged.hoards) || merged.hoards.length === 0) refreshSourceHoards(merged);
+        if (!Array.isArray(merged.bargainLots) || merged.bargainLots.length === 0) refreshBargainAndSniperLots(merged);
+        if (!Array.isArray(merged.auctionWall)) merged.auctionWall = [];
+        if (!Array.isArray(merged.exchangeParcels)) merged.exchangeParcels = [];
+        if (!Array.isArray(merged.discoveredIds)) merged.discoveredIds = [];
+        if (typeof merged.bargainTimer !== 'number' || merged.bargainTimer <= 0) merged.bargainTimer = 20;
+        return merged;
       }
 
       function loadState() {
         const raw = SafeStorage.getItem(STORAGE_KEY);
         if (!raw) return createDefaultState();
         try {
-          const parsed = JSON.parse(raw);
-          const base = createDefaultState();
-          return Object.assign(base, parsed, {
-            spot: Object.assign(base.spot, parsed.spot || {}),
-            bullionHoldings: Object.assign(base.bullionHoldings, parsed.bullionHoldings || {}),
-            stats: Object.assign(base.stats, parsed.stats || {})
-          });
+          return sanitizeState(JSON.parse(raw));
         } catch (err) {
           return createDefaultState();
         }
@@ -1359,12 +1416,12 @@
         try {
           SafeStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
         } catch (err) {
-          // Safe fallback
+          // Safe in-memory fallback
         }
       }
 
       /* =========================================================================
-         6. REGISTRY PASSIVE BONUSES & CODEX HELPERS
+         8. REGISTRY PASSIVE BONUSES & CODEX HELPERS
          ========================================================================= */
       function getDiscoveredSet() {
         return new Set(gameState.discoveredIds || []);
@@ -1372,13 +1429,20 @@
 
       function getSetProgress(setDef) {
         const discovered = getDiscoveredSet();
-        const eraCoins = CATALOG.filter((c) => c.era === setDef.era);
+        let matching = [];
+        if (setDef.filterType === 'metal') {
+          matching = CATALOG.filter((c) => c.metal === setDef.filterVal);
+        } else if (setDef.filterType === 'rarity') {
+          matching = CATALOG.filter((c) => c.rarity >= setDef.filterVal);
+        } else {
+          matching = CATALOG.filter((c) => c.era === setDef.era);
+        }
         let found = 0;
-        eraCoins.forEach((c) => {
+        matching.forEach((c) => {
           if (discovered.has(c.templateId)) found += 1;
         });
         return {
-          found,
+          found: found,
           target: setDef.targetCount,
           completed: found >= setDef.targetCount
         };
@@ -1418,39 +1482,143 @@
       }
 
       /* =========================================================================
-         7. DAY-CYCLE ENGINE (+1 DAY LOOP)
+         9. LIVE 20-SECOND AUCTION ENGINE & +1 DAY CYCLE
          ========================================================================= */
+      const SPOT_BOUNDS = {
+        Au: { min: 950, max: 14500 },
+        Ag: { min: 9.50, max: 320.00 },
+        Pt: { min: 480, max: 6800 },
+        Cu: { min: 0.11, max: 2.40 }
+      };
+
+      function applyVolatileSpotSwing(mode) {
+        ['Au', 'Ag', 'Pt', 'Cu'].forEach((sym) => {
+          const oldVal = gameState.spot[sym];
+          const b = SPOT_BOUNDS[sym];
+          let newVal;
+          if (mode === 'record-high') {
+            newVal = b.max;
+          } else if (mode === 'record-low') {
+            newVal = b.min;
+          } else {
+            const roll = Math.random();
+            let pct;
+            if (roll < 0.12) {
+              // Moonshot spike
+              pct = 0.35 + Math.random() * 0.65;
+            } else if (roll < 0.24) {
+              // Flash crash
+              pct = -(0.30 + Math.random() * 0.40);
+            } else {
+              // Wild daily swing
+              pct = (Math.random() - 0.48) * 0.32;
+            }
+            newVal = Math.max(b.min, Math.min(b.max, oldVal * (1 + pct)));
+          }
+          newVal = Number(newVal.toFixed(2));
+          gameState.spot[sym] = newVal;
+          gameState.spot[sym + 'Delta'] = Number((((newVal - oldVal) / Math.max(0.01, oldVal)) * 100).toFixed(2));
+        });
+        gameState.godSpotAu = gameState.spot.Au;
+        gameState.godSpotAg = gameState.spot.Ag;
+        gameState.godSpotPt = gameState.spot.Pt;
+        gameState.godSpotCu = gameState.spot.Cu;
+      }
+
+      function resolveBargainTimerRotation() {
+        let wonCount = 0;
+        gameState.bargainLots.forEach((lot) => {
+          if (lot.kind === 'sniper' && lot.highBidder === 'YOU') {
+            gameState.tray.unshift(lot.coin);
+            wonCount += 1;
+          }
+        });
+        refreshBargainAndSniperLots(gameState);
+        if (wonCount > 0) {
+          setStatus(`20s Sniper Hammer: Won ${wonCount} lot(s) — delivered to Bench! 4 fresh bargain lots rotated in.`, 'good');
+        }
+      }
+
+      function settleConsignmentLot(lot, forceSuperWhale) {
+        const bonuses = getActiveBonuses();
+        const book = calculateBookValue(lot.coin, gameState.spot);
+        let pct = lot.currentPct || lot.reservePct || 85;
+        let tier = lot.tierLabel || 'Collector Sale';
+        let buyer = lot.highBidder || 'Private Collector';
+
+        if (forceSuperWhale) {
+          pct = 1500 + Math.floor(Math.random() * 1834); // 1,500% to 3,333%
+          tier = 'SUPER WHALE RECORD BUYOUT';
+          buyer = 'Sovereign Dynasty Mega-Whale';
+        }
+
+        const rawSale = Math.max(lot.askPrice, Number((book * (pct / 100)).toFixed(2)));
+        const payout = Number((rawSale * (1 + bonuses.consignBonus)).toFixed(2));
+        const finalPct = Math.round((payout / Math.max(1, book)) * 100);
+
+        gameState.cash = Number((gameState.cash + payout).toFixed(2));
+        gameState.stats.totalSales += 1;
+        gameState.stats.totalRevenue = Number((gameState.stats.totalRevenue + payout).toFixed(2));
+
+        return {
+          coinName: lot.coin.name,
+          payout: payout,
+          finalPct: finalPct,
+          tier: tier,
+          buyer: buyer
+        };
+      }
+
+      function tickConsignmentLotSecond(lot) {
+        const c = lot.coin;
+        const qualityScore =
+          (c.grade / 70) * 0.4 +
+          (c.slabbed ? 0.25 : 0) +
+          (c.mintError !== 'Standard Strike' ? 0.20 : 0) +
+          (c.rarity / 5) * 0.25;
+
+        const bidRoll = Math.random();
+        if (bidRoll < 0.45 + qualityScore * 0.35) {
+          const whaleRoll = Math.random();
+          if (whaleRoll < 0.025 && (c.grade >= 60 || c.slabbed || c.rarity >= 4 || c.mintError !== 'Standard Strike')) {
+            // Ultra-rare Super Whale surge (850% up to 3,333%)
+            const jump = 280 + Math.floor(Math.random() * 650);
+            lot.currentPct = Math.min(3333, (lot.currentPct || lot.reservePct) + jump);
+            lot.tierLabel = 'SUPER WHALE RECORD FRENZY';
+            lot.highBidder = ['Sovereign Museum Syndicate', 'Anonymous Gulf Mega-Whale', 'Geneva Dynasty Vault', 'Kyoto Imperial Foundation'][Math.floor(Math.random() * 4)];
+          } else if (whaleRoll < 0.14) {
+            // Bidding Frenzy (350% - 850%)
+            const jump = 65 + Math.floor(Math.random() * 140);
+            lot.currentPct = Math.min(850, (lot.currentPct || lot.reservePct) + jump);
+            if (lot.currentPct >= 350) lot.tierLabel = 'BIDDING FRENZY';
+            lot.highBidder = ['Tokyo Private Whale', 'Monaco Trophy Syndicate', 'Manhattan Rare Trust'][Math.floor(Math.random() * 3)];
+          } else if (whaleRoll < 0.38) {
+            // Collector Bid War (150% - 350%)
+            const jump = 18 + Math.floor(Math.random() * 42);
+            lot.currentPct = Math.min(350, (lot.currentPct || lot.reservePct) + jump);
+            if (lot.currentPct >= 150) lot.tierLabel = 'COLLECTOR BID WAR';
+            lot.highBidder = ['Heritage Floor Desk', 'Lugano Registry Whale', 'London Cabinet Syndicate'][Math.floor(Math.random() * 3)];
+          } else {
+            // Standard collector increments (85% - 149%)
+            const jump = 4 + Math.floor(Math.random() * 12);
+            lot.currentPct = Math.min(149, (lot.currentPct || lot.reservePct) + jump);
+            if (!lot.tierLabel) lot.tierLabel = 'Active Collector Floor';
+            lot.highBidder = ['Dr. Vance', 'Baroness Roth', 'Zurich Numismatic Fund', 'Boston Registry Collector'][Math.floor(Math.random() * 4)];
+          }
+          const book = calculateBookValue(c, gameState.spot);
+          lot.currentBid = Math.max(lot.askPrice, Number((book * (lot.currentPct / 100)).toFixed(2)));
+        }
+      }
+
       function advanceDay() {
         gameState.day += 1;
         const events = [];
 
-        // 1. Extreme Bullion Spot Fluctuations (Record Lows to Record Highs)
-        const bounds = {
-          Au: { min: 450, max: 18500 },
-          Ag: { min: 4.50, max: 325.00 },
-          Pt: { min: 320, max: 6400 },
-          Cu: { min: 0.85, max: 28.00 }
-        };
+        // 1. Extreme Daily Spot Fluctuations
+        applyVolatileSpotSwing('daily');
+        events.push('Spot metals swung wildly');
 
-        ['Au', 'Ag', 'Pt', 'Cu'].forEach((sym) => {
-          const oldVal = gameState.spot[sym];
-          const regimeRoll = Math.random();
-          let pctChange;
-          if (regimeRoll < 0.08) {
-            pctChange = 0.25 + Math.random() * 0.40;
-          } else if (regimeRoll < 0.16) {
-            pctChange = -(0.22 + Math.random() * 0.30);
-          } else {
-            pctChange = (Math.random() - 0.48) * 0.22;
-          }
-          const unclamped = oldVal * (1 + pctChange);
-          const newVal = Number(Math.max(bounds[sym].min, Math.min(bounds[sym].max, unclamped)).toFixed(2));
-          gameState.spot[sym] = newVal;
-          gameState.spot[sym + 'Delta'] = Number((((newVal - oldVal) / oldVal) * 100).toFixed(2));
-        });
-        refreshBullionMarketLots(gameState);
-
-        // 2. Bronze Disease Progression on Untreated Copper/Bronze Coins in Tray
+        // 2. Bronze Disease Progression
         let bdHits = 0;
         gameState.tray.forEach((c) => {
           if (c.bronzeDisease && !c.slabbed) {
@@ -1462,7 +1630,7 @@
           events.push(`Bronze Disease corroded ${bdHits} untreated coin(s) (-3 grade pts)`);
         }
 
-        // 3. Advance TPG Grading Queue
+        // 3. TPG Grading Queue
         const stillInTpg = [];
         let slabsCompleted = 0;
         let bodybags = 0;
@@ -1487,30 +1655,7 @@
         if (slabsCompleted > 0) events.push(`${slabsCompleted} TPG slab(s) returned`);
         if (bodybags > 0) events.push(`${bodybags} coin(s) returned BODYBAGGED — NOT GENUINE`);
 
-        // 4. Advance 20-Second Consignment Wall Timers
-        const remainingConsign = [];
-        let soldCount = 0;
-        let soldRevenue = 0;
-        let topHeadline = '';
-
-        gameState.consignments.forEach((lot) => {
-          if (typeof lot.timerLeft !== 'number') lot.timerLeft = 20;
-          lot.timerLeft = Math.max(0, lot.timerLeft - 5);
-          if (lot.timerLeft <= 0) {
-            const res = settleConsignmentLot(lot);
-            soldCount += 1;
-            soldRevenue += res.payout;
-            topHeadline = `${res.tier} (${res.finalPct}% of book) by ${res.whaleName}`;
-          } else {
-            remainingConsign.push(lot);
-          }
-        });
-        gameState.consignments = remainingConsign;
-        if (soldCount > 0) {
-          events.push(`Sold ${soldCount} consigned coin(s) for ${formatMoney(soldRevenue)} [${topHeadline}]`);
-        }
-
-        // 5. Advance Mystery Collector Exchange Parcels
+        // 4. Mystery Exchange Parcels
         let parcelsReady = 0;
         gameState.exchangeParcels.forEach((p) => {
           if (p.daysLeft > 0) {
@@ -1519,32 +1664,29 @@
           }
         });
         if (parcelsReady > 0) {
-          events.push(`${parcelsReady} Mystery Exchange return parcel(s) arrived for unsealing`);
+          events.push(`${parcelsReady} Mystery Exchange parcel(s) ready to unseal`);
         }
 
-        // 6. Refresh Source Hoards every 2 days
+        // 5. Refresh Source Hoards every 2 days
         if (gameState.day % 2 === 1) {
-          refreshSourceMarket(gameState);
+          refreshSourceHoards(gameState);
           events.push('Fresh uncleaned hoards arrived in SOURCE');
         }
 
-        const summary = events.length > 0
-          ? `Day ${gameState.day}: ${events.join(' | ')}.`
-          : `Day ${gameState.day}: Spot markets swung sharply. Review Bullion Exchange & Bench.`;
-        setStatus(summary, bdHits > 0 ? 'warn' : (soldCount > 0 ? 'good' : 'info'));
+        setStatus(`Day ${gameState.day}: ${events.join(' | ')}.`, bdHits > 0 ? 'warn' : 'info');
         saveState();
         renderApp();
       }
 
       /* =========================================================================
-         8. RENDERING VIEWS (HEADER, TICKER, 5 TABS, GOD MODE DRAWER)
+         10. RENDERING VIEWS (HEADER, TICKER, 5 TABS, GOD MODE DRAWER)
          ========================================================================= */
       function renderHeaderAndTicker() {
         const headerEl = document.getElementById('top-header');
         headerEl.innerHTML = `
           <div class="brand-group">
             <span class="brand-title">NUMISMA</span>
-            <span class="brand-badge">LEDGER v3.0</span>
+            <span class="brand-badge">200-COIN LEDGER</span>
           </div>
           <div class="header-metrics">
             <div class="metric-pill">
@@ -1569,7 +1711,7 @@
           <span class="spot-item"><span class="spot-sym">Au</span> ${formatMoney(s.Au)}/oz ${fmtDelta(s.AuDelta)}</span>
           <span class="spot-item"><span class="spot-sym">Ag</span> ${formatMoney(s.Ag)}/oz ${fmtDelta(s.AgDelta)}</span>
           <span class="spot-item"><span class="spot-sym">Pt</span> ${formatMoney(s.Pt)}/oz ${fmtDelta(s.PtDelta)}</span>
-          <span class="spot-item"><span class="spot-sym">Cu</span> ${formatMoney(s.Cu)}/lb ${fmtDelta(s.CuDelta)}</span>
+          <span class="spot-item"><span class="spot-sym">Cu</span> ${formatMoney(s.Cu)}/oz ${fmtDelta(s.CuDelta)}</span>
         `;
 
         const statusEl = document.getElementById('status-banner');
@@ -1578,7 +1720,7 @@
             <span class="status-dot ${escapeHtml(gameState.statusTone)}"></span>
             <span>${escapeHtml(gameState.statusText)}</span>
           </div>
-          <span class="mono text-muted" style="font-size:11px; flex-shrink:0;">TRAY: ${gameState.tray.length} | TPG: ${gameState.tpgQueue.length}</span>
+          <span class="mono text-muted" style="font-size:11px; flex-shrink:0;">TRAY: ${gameState.tray.length} | BARS: ${gameState.bars.length}</span>
         `;
       }
 
@@ -1586,10 +1728,10 @@
         const navEl = document.getElementById('bottom-nav');
         const readyParcels = gameState.exchangeParcels.filter((p) => p.daysLeft === 0).length;
         const tabs = [
-          { id: 'source', label: 'SOURCE', badge: `${gameState.hoards.length + gameState.clearance.length} LOTS` },
+          { id: 'source', label: 'SOURCE', badge: `${gameState.hoards.length} HRD / ${gameState.bars.length} BAR` },
           { id: 'bench', label: 'BENCH', badge: `${gameState.tray.length} TRAY` },
-          { id: 'auction', label: 'AUCTION', badge: `${gameState.consignments.length + readyParcels} LIVE` },
-          { id: 'codex', label: 'CODEX', badge: `${gameState.discoveredIds.length}/100` },
+          { id: 'auction', label: 'AUCTION', badge: `${gameState.bargainTimer}s LIVE` },
+          { id: 'codex', label: 'CODEX', badge: `${gameState.discoveredIds.length}/200` },
           { id: 'manual', label: 'MANUAL', badge: 'GUIDE' }
         ];
 
@@ -1607,7 +1749,7 @@
         const hoardsHtml = gameState.hoards.map((h) => {
           const xrayPreview = gameState.godXray
             ? `<div class="item-meta text-purple" style="margin-top:4px;">
-                 [X-RAY] Contains: ${h.coins.map((c) => `${c.name} (${getSheldonLabel(c.grade)}${c.isCounterfeit ? ', FAKE' : ''})`).join('; ')}
+                 [X-RAY] Contains: ${h.coins.map((c) => `${c.name} (${getSheldonLabel(c.grade)}${c.mintError !== 'Standard Strike' ? ', ' + c.mintError : ''}${c.isCounterfeit ? ', FAKE' : ''})`).join('; ')}
                </div>`
             : '';
           return `
@@ -1631,83 +1773,56 @@
           `;
         }).join('');
 
-        const clearanceHtml = gameState.clearance.map((lot) => {
-          const c = lot.coin;
-          const book = calculateBookValue(c, gameState.spot);
-          const xrayInfo = gameState.godXray
-            ? `<div class="item-meta text-purple" style="margin-top:4px;">
-                 [X-RAY TRUE ID] ${escapeHtml(c.name)} &bull; ${getSheldonLabel(c.grade)} &bull; ${escapeHtml(c.mintError)} &bull; Crust ${c.crustLevel}% &bull; Book ${formatMoney(book)} ${c.isCounterfeit ? '<strong>[COUNTERFEIT]</strong>' : ''}
-               </div>`
-            : '';
-          return `
-            <div class="item-card ${gameState.godXray ? 'god-xray-card' : ''}">
-              <div>
-                <div class="item-top">
-                  <span class="tag tag-amber">${escapeHtml(lot.labelTag)} (-${lot.discountPct}%)</span>
-                  <span class="mono text-emerald" style="font-weight:700;">${formatMoney(lot.askPrice)}</span>
-                </div>
-                <div class="item-name" style="margin-top:6px;">${escapeHtml(lot.aliasTitle)}</div>
-                <div class="item-meta" style="margin-top:4px;">
-                  Observed Weight: ${c.actualWeight}g &bull; Metal Hue: ${c.metal} &bull; Crust: ~${c.crustLevel}%<br/>
-                  Status: Unattributed / Unverified Estate Lot
-                </div>
-                ${xrayInfo}
-              </div>
-              <button type="button" class="btn btn-amber" data-action="buy-clearance" data-id="${lot.id}" ${!gameState.godFreeMode && gameState.cash < lot.askPrice ? 'disabled' : ''}>
-                Snag Bargain Lot (${gameState.godFreeMode ? 'FREE' : formatMoney(lot.askPrice)})
-              </button>
-            </div>
-          `;
-        }).join('');
+        // Grouped metal totals across bars
+        const totals = { Au: 0, Ag: 0, Pt: 0, Cu: 0 };
+        let totalVaultBarValue = 0;
+        gameState.bars.forEach((b) => {
+          totals[b.metal] = (totals[b.metal] || 0) + b.oz;
+          totalVaultBarValue += calculateBarValue(b, gameState.spot);
+        });
 
-        const h = gameState.bullionHoldings;
-        const holdingsTotalVal =
-          h.Au * gameState.spot.Au +
-          h.Ag * gameState.spot.Ag +
-          h.Pt * gameState.spot.Pt +
-          h.Cu * gameState.spot.Cu;
-
-        const bullionLotsHtml = gameState.bullionMarketLots.map((lot) => {
-          const spotBadge = lot.vsSpotPct <= 0
-            ? `<span class="tag tag-emerald">${lot.vsSpotPct}% vs SPOT</span>`
-            : `<span class="tag tag-amber">+${lot.vsSpotPct}% vs SPOT</span>`;
-          return `
-            <div class="item-card">
-              <div>
-                <div class="item-top">
-                  <span class="tag tag-cyan">${lot.metal} &bull; ${lot.qty} ${lot.unit}</span>
-                  ${spotBadge}
+        const barsHtml = gameState.bars.length === 0
+          ? `<div class="item-meta">Your Physical Bullion Bar Vault is empty. Buy bars at the Spot Counter below or mint them in God Mode.</div>`
+          : gameState.bars.map((b) => {
+              const barVal = calculateBarValue(b, gameState.spot);
+              return `
+                <div class="item-card">
+                  <div>
+                    <div class="item-top">
+                      <span class="tag tag-cyan">${b.metal} &bull; ${escapeHtml(b.sizeLabel)} (${b.kg.toFixed(3)} kg)</span>
+                      <span class="mono text-emerald" style="font-weight:700;">${formatMoney(barVal)}</span>
+                    </div>
+                    <div class="item-name" style="margin-top:6px;">${escapeHtml(b.hallmark)}</div>
+                    <div class="item-meta">
+                      Serial: <span class="mono">${escapeHtml(b.serial)}</span> &bull; ${b.oz.toLocaleString()} troy oz (+${Math.round(b.premium * 100)}% hallmark)
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-amber btn-sm" data-action="sell-bar" data-id="${b.id}">
+                    Sell Bar at Spot (+${formatMoney(barVal)})
+                  </button>
                 </div>
-                <div class="item-name" style="margin-top:6px;">${escapeHtml(lot.label)}</div>
-                <div class="item-meta" style="margin-top:4px;">
-                  Spot Basis: ${formatMoney(gameState.spot[lot.metal])}/${lot.unit} &bull; Lot Ask: <strong>${formatMoney(lot.price)}</strong>
-                </div>
-              </div>
-              <button type="button" class="btn btn-cyan" data-action="buy-bullion-lot" data-id="${lot.id}" ${!gameState.godFreeMode && gameState.cash < lot.price ? 'disabled' : ''}>
-                Buy Metal Lot (${gameState.godFreeMode ? 'FREE' : formatMoney(lot.price)})
-              </button>
-            </div>
-          `;
-        }).join('');
+              `;
+            }).join('');
 
-        const bullionHoldingsHtml = ['Au', 'Ag', 'Pt', 'Cu'].map((sym) => {
-          const qty = h[sym] || 0;
-          const unit = sym === 'Cu' ? 'lbs' : 'oz';
-          const val = qty * gameState.spot[sym];
+        // Spot Bullion Market Counter (1 oz, 10 oz, 100 oz, 1 kg, 10 kg)
+        const marketOffers = [
+          { metal: 'Au', sizeKey: '1oz' },
+          { metal: 'Au', sizeKey: '10oz' },
+          { metal: 'Au', sizeKey: '1kg' },
+          { metal: 'Ag', sizeKey: '10oz' },
+          { metal: 'Ag', sizeKey: '100oz' },
+          { metal: 'Ag', sizeKey: '10kg' },
+          { metal: 'Pt', sizeKey: '1oz' },
+          { metal: 'Cu', sizeKey: '10kg' }
+        ];
+
+        const spotCounterHtml = marketOffers.map((off) => {
+          const sizeDef = BAR_SIZE_BY_KEY[off.sizeKey];
+          const ask = Number((sizeDef.oz * gameState.spot[off.metal] * 1.02).toFixed(2));
           return `
-            <div class="tele-box" style="display:flex; flex-direction:column; gap:6px;">
-              <div class="tele-label">${sym} Vault Reserve</div>
-              <div class="tele-val">${qty.toLocaleString()} ${unit}</div>
-              <div class="item-meta">Melt Value: <strong class="text-emerald">${formatMoney(val)}</strong></div>
-              <div class="btn-row">
-                <button type="button" class="btn btn-emerald btn-sm" data-action="sell-bullion-one" data-id="${sym}" ${qty <= 0 ? 'disabled' : ''}>
-                  Sell 1 ${unit}
-                </button>
-                <button type="button" class="btn btn-amber btn-sm" data-action="sell-bullion-all" data-id="${sym}" ${qty <= 0 ? 'disabled' : ''}>
-                  Liquidate All
-                </button>
-              </div>
-            </div>
+            <button type="button" class="btn btn-sm" data-action="buy-spot-bar" data-id="${off.metal}" data-val="${off.sizeKey}" ${!gameState.godFreeMode && gameState.cash < ask ? 'disabled' : ''}>
+              Buy ${sizeDef.label} ${off.metal} (${gameState.godFreeMode ? 'FREE' : formatMoney(ask)})
+            </button>
           `;
         }).join('');
 
@@ -1736,31 +1851,8 @@
           <section class="section-card">
             <div class="section-header">
               <div>
-                <div class="section-title">20s Rotating Bargain Sleeper Bin (4 Lots)</div>
-                <div class="section-sub">Mislabeled, misidentified, and heavily encrusted coins. Rotates automatically every 20s (<span id="bargain-countdown" class="mono text-cyan">${gameState.bargainTimer}s</span>).</div>
-              </div>
-              <button type="button" class="btn btn-amber btn-sm" data-action="refresh-bargain">Rotate 4 Lots Now</button>
-            </div>
-            <div class="grid-cards">${clearanceHtml}</div>
-          </section>
-
-          <section class="section-card">
-            <div class="section-header">
-              <div>
-                <div class="section-title">Commodity Bullion Exchange (Raw Au / Ag / Pt / Cu)</div>
-                <div class="section-sub">Buy &amp; sell raw metal lots across volatile spot cycles. Vault Holdings Value: <strong class="mono text-emerald">${formatMoney(holdingsTotalVal)}</strong></div>
-              </div>
-              <button type="button" class="btn btn-sm" data-action="refresh-bullion-lots">Refresh Metal Lots</button>
-            </div>
-            <div class="telemetry-grid">${bullionHoldingsHtml}</div>
-            <div class="grid-cards">${bullionLotsHtml}</div>
-          </section>
-
-          <section class="section-card">
-            <div class="section-header">
-              <div>
                 <div class="section-title">Uncleaned Bulk Hoards</div>
-                <div class="section-sub">Fresh detectorist lots. Only gross weight, era, and crust profile are known prior to acquisition.</div>
+                <div class="section-sub">Multi-coin detectorist matrix lots. Only gross weight, era, and crust profile are known prior to acquisition.</div>
               </div>
               <button type="button" class="btn btn-sm" data-action="refresh-source">Scout New Lots ($75)</button>
             </div>
@@ -1770,8 +1862,28 @@
           <section class="section-card">
             <div class="section-header">
               <div>
-                <div class="section-title">Coin Refinery &amp; Crucible Melt Desk</div>
-                <div class="section-sub">Instant liquidity at live spot weight &times; purity (+${Math.round(bonuses.meltBonus * 100)}% Codex bonus).</div>
+                <div class="section-title">Bullion Exchange &amp; Physical Bar Vault</div>
+                <div class="section-sub">Play extreme spot swings with serialized bars (1 oz to 10 kg). Vault Value: <strong class="mono text-emerald">${formatMoney(totalVaultBarValue)}</strong></div>
+              </div>
+              ${gameState.bars.length > 0 ? `<button type="button" class="btn btn-amber btn-sm" data-action="sell-all-bars">Liquidate All Bars (${formatMoney(totalVaultBarValue)})</button>` : ''}
+            </div>
+            <div class="telemetry-grid">
+              <div class="tele-box"><div class="tele-label">Gold (Au) Bars</div><div class="tele-val text-amber">${totals.Au.toFixed(2)} oz</div></div>
+              <div class="tele-box"><div class="tele-label">Silver (Ag) Bars</div><div class="tele-val">${totals.Ag.toFixed(2)} oz</div></div>
+              <div class="tele-box"><div class="tele-label">Platinum (Pt) Bars</div><div class="tele-val text-cyan">${totals.Pt.toFixed(2)} oz</div></div>
+              <div class="tele-box"><div class="tele-label">Copper (Cu) Bars</div><div class="tele-val">${totals.Cu.toFixed(2)} oz</div></div>
+            </div>
+            <div class="tele-label">Spot Bullion Market Counter (Buy Physical Bars at +2% Spread)</div>
+            <div class="btn-row">${spotCounterHtml}</div>
+            <div class="tele-label">Serialized Bullion Bars in Vault (${gameState.bars.length})</div>
+            <div class="grid-cards">${barsHtml}</div>
+          </section>
+
+          <section class="section-card">
+            <div class="section-header">
+              <div>
+                <div class="section-title">Crucible Coin Melt Desk</div>
+                <div class="section-sub">Instant refinery liquidity for unslabbed coins (+${Math.round(bonuses.meltBonus * 100)}% Codex bonus).</div>
               </div>
             </div>
             <div class="grid-cards">${meltHtml}</div>
@@ -1811,7 +1923,7 @@
           workbenchHtml = `
             <div class="section-card">
               <div class="section-title">Conservation &amp; Forensics Workstation</div>
-              <div class="item-meta">Your bench tray is empty. Acquire hoards or clearance coins in SOURCE or win lots in AUCTION.</div>
+              <div class="item-meta">Your bench tray is empty. Acquire hoards in SOURCE or win 20-second Bargain Sleepers in AUCTION.</div>
             </div>
           `;
         } else {
@@ -1820,6 +1932,7 @@
           const bookVal = calculateBookValue(selected, gameState.spot);
           const meltVal = calculateMeltValue(selected, gameState.spot);
           const canAttribute = selected.crustLevel <= 25;
+          const errDef = ERROR_BY_NAME[selected.mintError] || MINT_ERROR_DEFS[0];
 
           const weightDisplay = selected.weighed || gameState.godXray
             ? `${selected.actualWeight}g / ${selected.actualDiam}mm (Std: ${selected.stdWeight}g)`
@@ -1829,13 +1942,18 @@
             ? `${selected.metal} ${(selected.measuredPurity * 100).toFixed(2)}% (Std: ${(selected.stdPurity * 100).toFixed(1)}%)`
             : 'Unscanned — Run XRF';
 
-          const authStatus = selected.isCounterfeit && (selected.xrfScanned || selected.weighed || gameState.godXray)
-            ? '<span class="tag tag-amber">ALLOY/WEIGHT ANOMALY: COUNTERFEIT</span>'
-            : (selected.slabbed
-              ? '<span class="tag tag-emerald">TPG CERTIFIED SLAB</span>'
-              : (selected.detailsFlag
-                ? `<span class="tag tag-amber">${escapeHtml(selected.detailsFlag)}</span>`
-                : '<span class="tag tag-cyan">STRAIGHT GRADE CANDIDATE</span>'));
+          let authStatus;
+          if (selected.isCounterfeit && (selected.xrfScanned || selected.weighed || gameState.godXray)) {
+            authStatus = '<span class="tag tag-amber">COUNTERFEIT ANOMALY DETECTED</span>';
+          } else if (selected.mintError === 'Wrong Planchet Strike (Off-Metal)' && (selected.xrfScanned || revealAll)) {
+            authStatus = '<span class="tag tag-purple">GENUINE OFF-METAL PLANCHET (5.5x)</span>';
+          } else if (selected.slabbed) {
+            authStatus = '<span class="tag tag-emerald">TPG CERTIFIED SLAB</span>';
+          } else if (selected.detailsFlag) {
+            authStatus = `<span class="tag tag-amber">${escapeHtml(selected.detailsFlag)}</span>`;
+          } else {
+            authStatus = '<span class="tag tag-cyan">STRAIGHT GRADE CANDIDATE</span>';
+          }
 
           workbenchHtml = `
             <section class="section-card">
@@ -1844,12 +1962,13 @@
                   <div class="btn-row" style="margin-bottom:4px;">
                     <span class="tag tag-cyan">${escapeHtml(selected.era)}</span>
                     <span class="tag">${revealAll ? getSheldonLabel(selected.grade) : 'GRADE: ???'}</span>
+                    ${revealAll && selected.mintError !== 'Standard Strike' ? `<span class="tag tag-purple">${escapeHtml(selected.mintError)} (${errDef.mult}x)</span>` : ''}
                     ${selected.bronzeDisease ? '<span class="tag tag-amber">ACTIVE BRONZE DISEASE</span>' : ''}
                     ${authStatus}
                   </div>
                   <div class="section-title" style="font-size:15px;">${escapeHtml(displayTitle)}</div>
                   <div class="section-sub">
-                    ${revealAll ? `${escapeHtml(selected.ruler)} &bull; ${escapeHtml(selected.mint)} &bull; Strike: ${escapeHtml(selected.mintError)}` : 'Clean crust to &le;25% and inspect under Loupe to identify ruler, mint &amp; errors.'}
+                    ${revealAll ? `${escapeHtml(selected.ruler)} &bull; ${escapeHtml(selected.mint)} &bull; Strike: ${escapeHtml(selected.mintError)}` : 'Clean crust to &le;25% and inspect under Loupe to identify ruler, mint &amp; 18 error varieties.'}
                   </div>
                 </div>
                 <div style="text-align:right;">
@@ -1972,6 +2091,7 @@
                   <div class="item-name">${showName ? escapeHtml(c.name) : `Unattributed ${c.era} (${c.id})`}</div>
                   <div class="item-meta">
                     ${showName ? getSheldonLabel(c.grade) : 'Grade ???'} &bull; ${c.actualWeight}g &bull; ${c.slabbed ? 'SLABBED' : (c.attributed ? 'Attributed' : 'Raw')}
+                    ${showName && c.mintError !== 'Standard Strike' ? ` &bull; <span class="text-purple">${escapeHtml(c.mintError)}</span>` : ''}
                     ${c.bronzeDisease ? ' &bull; <span class="text-amber">BD!</span>' : ''}
                   </div>
                 </div>
@@ -2005,6 +2125,45 @@
 
       /* --- TAB 3: AUCTION --- */
       function renderAuctionTab() {
+        const bargainHtml = gameState.bargainLots.map((lot) => {
+          const c = lot.coin;
+          const book = calculateBookValue(c, gameState.spot);
+          const isSniper = lot.kind === 'sniper';
+          const nextBid = Number((lot.currentBid + Math.max(10, Math.round(lot.currentBid * 0.08))).toFixed(2));
+          const xrayInfo = gameState.godXray
+            ? `<div class="item-meta text-purple" style="margin-top:4px;">
+                 [X-RAY] ${escapeHtml(c.name)} &bull; ${getSheldonLabel(c.grade)} &bull; ${escapeHtml(c.mintError)} &bull; Book ${formatMoney(book)} ${c.isCounterfeit ? '<strong>[COUNTERFEIT]</strong>' : ''}
+               </div>`
+            : '';
+
+          return `
+            <div class="item-card ${gameState.godXray ? 'god-xray-card' : ''}">
+              <div>
+                <div class="item-top">
+                  <span class="tag ${isSniper ? 'tag-cyan' : 'tag-amber'}">${isSniper ? 'SNIPER BID' : 'SLEEPER BUY'} &bull; ${escapeHtml(lot.labelTag)}</span>
+                  <span class="mono text-emerald" style="font-weight:700;">${formatMoney(isSniper ? lot.currentBid : lot.askPrice)}</span>
+                </div>
+                <div class="item-name" style="margin-top:6px;">${escapeHtml(lot.aliasTitle)}</div>
+                <div class="item-meta" style="margin-top:4px;">
+                  Est. Discount: -${lot.discountPct}% &bull; Weight: ${c.actualWeight}g &bull; Crust: ${c.crustLevel}%
+                  ${isSniper ? `<br/>High Bidder: <strong class="${lot.highBidder === 'YOU' ? 'text-emerald' : ''}">${escapeHtml(lot.highBidder)}</strong>` : ''}
+                </div>
+                ${xrayInfo}
+              </div>
+              <div class="btn-row">
+                ${isSniper
+                  ? `<button type="button" class="btn btn-cyan btn-sm" data-action="sniper-bid" data-id="${lot.id}" ${lot.highBidder === 'YOU' || (!gameState.godFreeMode && gameState.cash < nextBid) ? 'disabled' : ''}>
+                       ${lot.highBidder === 'YOU' ? 'Leading Bid Escrowed' : `Bid ${gameState.godFreeMode ? 'FREE' : formatMoney(nextBid)}`}
+                     </button>`
+                  : `<button type="button" class="btn btn-amber btn-sm" data-action="buy-bargain-lot" data-id="${lot.id}" ${!gameState.godFreeMode && gameState.cash < lot.askPrice ? 'disabled' : ''}>
+                       Buy Sleeper (${gameState.godFreeMode ? 'FREE' : formatMoney(lot.askPrice)})
+                     </button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+
         const listable = gameState.tray.filter((c) => c.attributed && !c.isCounterfeit);
         const listableHtml = listable.length === 0
           ? `<div class="item-meta">No attributed authentic coins in tray ready for consignment. Attribute coins in BENCH first.</div>`
@@ -2029,64 +2188,33 @@
               `;
             }).join('');
 
-        const activeWallHtml = gameState.consignments.length === 0
-          ? `<div class="item-meta">No active consignment listings on the wall. List a coin below to start a 20s collector auction.</div>`
-          : gameState.consignments.map((lot) => {
+        const activeWallHtml = gameState.auctionWall.length === 0
+          ? `<div class="item-meta">No active consignment listings on the wall. List a coin below to launch a live 20-second auction.</div>`
+          : gameState.auctionWall.map((lot) => {
               const tLeft = typeof lot.timerLeft === 'number' ? lot.timerLeft : 20;
               const book = calculateBookValue(lot.coin, gameState.spot);
+              const curBid = lot.currentBid || lot.askPrice;
+              const curPct = lot.currentPct || lot.reservePct;
               return `
                 <div class="item-card">
                   <div class="item-top">
                     <div>
                       <div class="btn-row" style="margin-bottom:4px;">
-                        <span class="tag tag-cyan">20s AUCTION &bull; <span data-consign-timer="${lot.id}">${tLeft}s</span></span>
-                        <span class="tag">${getSheldonLabel(lot.coin.grade)}</span>
+                        <span class="tag tag-cyan">20s LIVE &bull; <span data-consign-timer="${lot.id}">${tLeft}s</span></span>
+                        <span class="tag ${curPct >= 500 ? 'tag-purple' : (curPct >= 150 ? 'tag-amber' : 'tag-emerald')}" data-consign-pct="${lot.id}">${curPct}% OF BOOK</span>
                         ${lot.coin.slabbed ? '<span class="tag tag-emerald">TPG SLABBED</span>' : ''}
                       </div>
                       <div class="item-name">${escapeHtml(lot.coin.name)}</div>
-                      <div class="item-meta">Floor Reserve: <strong class="mono text-cyan">${formatMoney(lot.askPrice)}</strong> (${lot.reservePct}%) &bull; Book: <strong class="mono">${formatMoney(book)}</strong></div>
+                      <div class="item-meta">
+                        Current High Bid: <strong class="mono text-emerald" data-consign-bid="${lot.id}">${formatMoney(curBid)}</strong> (Book: ${formatMoney(book)})<br/>
+                        Status: <strong data-consign-tier="${lot.id}">${escapeHtml(lot.tierLabel || 'Open Floor')}</strong> &bull; Leader: <span data-consign-leader="${lot.id}">${escapeHtml(lot.highBidder || 'Opening Bid')}</span>
+                      </div>
                     </div>
                     <button type="button" class="btn btn-sm" data-action="pull-consign" data-id="${lot.id}">Delist</button>
-                  </div>
-                  <div class="item-meta" style="color:var(--accent-gold);">
-                    Live Pool: Standard Collectors (85%–140%), Bid Wars (140%–219%), Frenzy (220%–495%), Super Whales (500%–3,333%).
                   </div>
                 </div>
               `;
             }).join('');
-
-        const sniperHtml = gameState.sniperAuctions.map((auc) => {
-          const c = auc.coin;
-          const nextBid = Number((auc.currentBid + Math.max(10, Math.round(auc.currentBid * 0.08))).toFixed(2));
-          const book = calculateBookValue(c, gameState.spot);
-          return `
-            <div class="item-card">
-              <div class="item-top">
-                <div>
-                  <div class="btn-row" style="margin-bottom:4px;">
-                    <span class="tag tag-cyan">${escapeHtml(c.era)}</span>
-                    <span class="tag">${getSheldonLabel(c.grade)}</span>
-                    ${c.slabbed ? '<span class="tag tag-emerald">SLABBED</span>' : ''}
-                    ${gameState.godXray ? `<span class="tag tag-purple">BOOK ${formatMoney(book)}</span>` : ''}
-                  </div>
-                  <div class="item-name">${escapeHtml(c.name)}</div>
-                </div>
-                <div style="text-align:right;">
-                  <div class="mono text-amber" style="font-weight:700;">${formatMoney(auc.currentBid)}</div>
-                  <div class="mono text-muted" style="font-size:11px;">Current Bid</div>
-                </div>
-              </div>
-              <div class="item-meta">
-                High Bidder: <strong class="${auc.highBidder === 'YOU' ? 'text-emerald' : ''}">${escapeHtml(auc.highBidder)}</strong> &bull; ${escapeHtml(c.mintError)}
-              </div>
-              <div class="btn-row">
-                <button type="button" class="btn btn-cyan btn-sm" data-action="sniper-bid" data-id="${auc.id}" ${auc.highBidder === 'YOU' || gameState.cash < nextBid ? 'disabled' : ''}>
-                  ${auc.highBidder === 'YOU' ? 'Leading Bid Escrowed' : `Place Bid (${formatMoney(nextBid)})`}
-                </button>
-              </div>
-            </div>
-          `;
-        }).join('');
 
         const exchangeParcelsHtml = gameState.exchangeParcels.length === 0
           ? `<div class="item-meta">No active mystery parcels in transit. Ship an attributed authentic coin below to swap.</div>`
@@ -2114,24 +2242,24 @@
           <section class="section-card">
             <div class="section-header">
               <div>
-                <div class="section-title">Lane 1 // Personal Consignment Wall (20s Live Hammer)</div>
-                <div class="section-sub">Each listed coin runs a 20-second auction selling from 85% up to record-setting 500%–3,333% Super Whale payouts.</div>
+                <div class="section-title">Lane 1 // 20s Bargain Sleeper &amp; Sniper Floor (4 Revolving Lots)</div>
+                <div class="section-sub">Mislabeled, misidentified &amp; crusted lots rotate every 20 seconds (<span id="bargain-countdown" class="mono text-cyan">${gameState.bargainTimer}s</span>).</div>
               </div>
+              <button type="button" class="btn btn-cyan btn-sm" data-action="rotate-bargains">Rotate 4 Lots Now</button>
             </div>
-            <div class="grid-cards">${activeWallHtml}</div>
-            <div class="tele-label" style="margin-top:4px;">Ready to Consign from Bench</div>
-            <div class="grid-cards">${listableHtml}</div>
+            <div class="grid-cards">${bargainHtml}</div>
           </section>
 
           <section class="section-card">
             <div class="section-header">
               <div>
-                <div class="section-title">Lane 2 // Bargain Sniper Floor (20s Revolving 4-Lot Set)</div>
-                <div class="section-sub">Revolving 4-lot bargain table. Highest bidder when the 20s timer hits 0 wins; rotates every 20s (<span id="sniper-countdown" class="mono text-cyan">${gameState.sniperTimer || 20}s</span>).</div>
+                <div class="section-title">Lane 2 // Personal Consignment Wall (20s Live Hammer up to 3,333%)</div>
+                <div class="section-sub">Each coin runs a 20s live auction resolving from 85% up to Bid Wars (150%–350%), Frenzies (350%–850%), and Super Whales (850%–3,333%).</div>
               </div>
-              <button type="button" class="btn btn-cyan btn-sm" data-action="rotate-sniper">Rotate 4 Lots Now</button>
             </div>
-            <div class="grid-cards">${sniperHtml}</div>
+            <div class="grid-cards">${activeWallHtml}</div>
+            <div class="tele-label" style="margin-top:4px;">Ready to Consign from Bench</div>
+            <div class="grid-cards">${listableHtml}</div>
           </section>
 
           <section class="section-card">
@@ -2192,17 +2320,17 @@
           <section class="section-card">
             <div class="section-header">
               <div>
-                <div class="section-title">Registry Sets &amp; Permanent Passive Bonuses</div>
-                <div class="section-sub">Discover unique authentic types across each era to unlock permanent vault bonuses.</div>
+                <div class="section-title">10 Registry Sets &amp; Permanent Passive Bonuses</div>
+                <div class="section-sub">Discover unique authentic types across each era &amp; metal to unlock permanent vault bonuses.</div>
               </div>
-              <span class="mono text-emerald" style="font-weight:700;">DISCOVERED: ${discovered.size} / 100</span>
+              <span class="mono text-emerald" style="font-weight:700;">DISCOVERED: ${discovered.size} / 200</span>
             </div>
             <div class="grid-cards">${setsHtml}</div>
           </section>
 
           <section class="section-card">
             <div class="section-header">
-              <div class="section-title">100-Coin Master Numismatic Catalog</div>
+              <div class="section-title">200-Coin Master Numismatic Catalog</div>
               <div class="btn-row">
                 ${eras.map((era) => `
                   <button type="button" class="btn btn-sm ${gameState.codexEraFilter === era ? 'btn-cyan' : ''}" data-action="filter-codex" data-id="${era}">
@@ -2224,12 +2352,13 @@
         return `
           <section class="section-card">
             <div class="section-header">
-              <div class="section-title">Numismatist's Field Manual // Conservation &amp; Forensics</div>
+              <div class="section-title">Numismatist's Field Manual // Conservation, 18 Errors &amp; Bullion Bars</div>
             </div>
             <div class="item-meta" style="display:flex; flex-direction:column; gap:8px; font-size:12.5px;">
-              <div><strong class="text-cyan">1. Conservation Chemistry:</strong> Coins must have <strong>&le;25% surface crust</strong> before Loupe Attribution. <em>Bamboo Pick &amp; Distilled Water</em> safely removes 20% crust with zero risk. <em>Sodium Sesquicarbonate</em> neutralizes destructive <strong>Bronze Disease</strong> (which otherwise strips -3 grade points per cycle). Avoid the <em>Steel Micro-Needle</em> on high-grade rarities unless necessary, as a slip permanently flags the coin <code>Details — Harshly Cleaned</code> (-52% value).</div>
-              <div><strong class="text-emerald">2. XRF &amp; Gravimetric Counterfeit Forensics:</strong> Roughly 8% of unverified market coins are contemporary fourrées or modern cast counterfeits. Run the <em>0.01g Scale &amp; Caliper</em> and <em>XRF Spectrometer</em> to compare measured weight and alloy purity against catalog standards before paying TPG grading fees.</div>
-              <div><strong class="text-amber">3. Multi-Lane Auction Strategy:</strong> Submit high-grade straight coins to TPG for a +32% slab premium, then list on your <em>20s Consignment Wall</em> where Collector Bid Wars (140%–219%), Bidding Frenzies (220%–495%), and Super Whales (500%–3,333%) compete. Hunt undervalued coins on the <em>20s Bargain Sniper Floor</em> or swap duplicates in the <em>Mystery Collector Exchange</em>.</div>
+              <div><strong class="text-cyan">1. Conservation Chemistry:</strong> Coins require <strong>&le;25% surface crust</strong> before Loupe Attribution. <em>Bamboo Pick &amp; Distilled Water</em> safely removes 20% crust with 0% risk. <em>Sodium Sesquicarbonate</em> neutralizes destructive <strong>Bronze Disease</strong> (-3 grade pts/day if untreated).</div>
+              <div><strong class="text-purple">2. 18 Mint Errors vs. Counterfeits:</strong> Run the <em>0.01g Scale &amp; Caliper</em> and <em>XRF Spectrometer</em>. While cast fakes show depleted alloy and off-weight, genuine errors like <strong>Wrong Planchet Strikes (5.5x)</strong>, <strong>Split Planchets (2.5x)</strong>, <strong>Curved Clips (1.9x)</strong>, <strong>Heavy Rim Cuds (2.6x)</strong>, and <strong>Mule Strikes (6.5x)</strong> also shift physical weight or alloy legitimately!</div>
+              <div><strong class="text-emerald">3. Physical Bullion Bars (1 oz to 10 kg):</strong> Buy, mint, or hold serialized bars across 7 sizes (<code>1 oz</code>, <code>10 oz</code>, <code>100 oz</code>, <code>1 kg</code>, <code>2 kg</code>, <code>5 kg</code>, <code>10 kg</code>) with refinery hallmarks like <em>Engelhard Vintage Poured (+18%)</em> and <em>PAMP Suisse Fortuna (+8%)</em>.</div>
+              <div><strong class="text-amber">4. 20-Second Live Auctions:</strong> The Bargain Floor rotates 4 sleeper/sniper lots every 20 seconds. Your Consignment Wall runs live 20-second auctions where Super Whales can drive bids up to <strong>3,333% of book value</strong>.</div>
             </div>
           </section>
 
@@ -2249,7 +2378,7 @@
             <div class="section-header">
               <div class="section-title">JSON Save Export / Import &amp; Hard Reset</div>
             </div>
-            <textarea id="save-json-box" rows="4" style="width:100%; font-family:var(--font-mono); font-size:16px;">${escapeHtml(saveJson)}</textarea>
+            <textarea id="save-json-box" rows="4" style="font-family:var(--font-mono); font-size:16px;">${escapeHtml(saveJson)}</textarea>
             <div class="btn-row">
               <button type="button" class="btn btn-cyan" data-action="import-save">Import JSON Save</button>
               <button type="button" class="btn btn-amber" data-action="hard-reset">Hard Reset Vault</button>
@@ -2271,84 +2400,136 @@
         }
 
         const eras = ['Roman', 'Greek', 'Shipwreck', 'Medieval', 'US Classic', 'World Bullion'];
-        const curMetal = gameState.godSpotMetal || 'Au';
-        const curMetalSpot = gameState.spot[curMetal];
+
+        const liveBargainRows = gameState.bargainLots.map((lot) => {
+          const c = lot.coin;
+          const book = calculateBookValue(c, gameState.spot);
+          return `
+            <div class="god-mini-lot">
+              <div style="min-width:0;">
+                <div class="item-name" style="font-size:12px;">${escapeHtml(c.name)} (${getSheldonLabel(c.grade)})</div>
+                <div class="item-meta">${escapeHtml(lot.labelTag)} &bull; ${escapeHtml(c.mintError)} &bull; Book ${formatMoney(book)} ${c.isCounterfeit ? '[FAKE]' : ''}</div>
+              </div>
+              <button type="button" class="btn btn-purple btn-sm" data-action="god-snatch-bargain" data-id="${lot.id}" style="flex-shrink:0;">
+                Snatch (${gameState.godFreeMode ? 'FREE' : formatMoney(lot.askPrice)})
+              </button>
+            </div>
+          `;
+        }).join('');
 
         drawer.innerHTML = `
           <div class="god-header">
             <div>
               <div class="mono text-purple" style="font-weight:800; letter-spacing:0.08em;">GOD MODE // SOVEREIGN SUITE</div>
-              <div class="item-meta">Real-time forensics, bargain sniping, spot control &amp; custom minting</div>
+              <div class="item-meta">200-Coin Minting, Bullion Bars (1oz–10kg), Bargain Snatcher &amp; Spot Control</div>
             </div>
             <button type="button" class="btn btn-purple btn-sm" data-action="close-god">CLOSE</button>
           </div>
           <div class="god-body">
+            <!-- 1. LIVE BARGAIN SLEEPER SNATCHER -->
             <div class="god-block">
-              <div class="god-block-title">1. Forensics &amp; Acquisition Overrides</div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="god-block-title">1. Live 20s Bargain Sleeper Snatcher (${gameState.bargainTimer}s)</div>
+                <button type="button" class="btn btn-cyan btn-sm" data-action="rotate-bargains">Force Rotate 4</button>
+              </div>
+              ${liveBargainRows}
+            </div>
+
+            <!-- 2. PHYSICAL BULLION BAR SPAWNER (1 oz TO 10 kg) -->
+            <div class="god-block">
+              <div class="god-block-title">2. Physical Bullion Bar Spawner (1 oz to 10 kg)</div>
+              <div class="form-grid form-grid-3">
+                <label class="field-label">
+                  Metal
+                  <select data-action="god-set-bar-metal">
+                    <option value="Au" ${gameState.godBarMetal === 'Au' ? 'selected' : ''}>Gold (Au)</option>
+                    <option value="Ag" ${gameState.godBarMetal === 'Ag' ? 'selected' : ''}>Silver (Ag)</option>
+                    <option value="Pt" ${gameState.godBarMetal === 'Pt' ? 'selected' : ''}>Platinum (Pt)</option>
+                    <option value="Cu" ${gameState.godBarMetal === 'Cu' ? 'selected' : ''}>Copper (Cu)</option>
+                  </select>
+                </label>
+                <label class="field-label">
+                  Bar Size
+                  <select data-action="god-set-bar-size">
+                    ${BAR_SIZES.map((s) => `
+                      <option value="${s.key}" ${gameState.godBarSize === s.key ? 'selected' : ''}>${s.label} (${s.oz} oz)</option>
+                    `).join('')}
+                  </select>
+                </label>
+                <label class="field-label">
+                  Hallmark
+                  <select data-action="god-set-bar-hallmark">
+                    <option value="RANDOM" ${gameState.godBarHallmark === 'RANDOM' ? 'selected' : ''}>Random Refinery</option>
+                    ${BAR_HALLMARKS.map((h) => `
+                      <option value="${escapeHtml(h.name)}" ${gameState.godBarHallmark === h.name ? 'selected' : ''}>${escapeHtml(h.name)} (+${Math.round(h.premium * 100)}%)</option>
+                    `).join('')}
+                  </select>
+                </label>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-purple" data-action="god-spawn-bar">Spawn Bar into Vault</button>
+                <button type="button" class="btn btn-amber btn-sm" data-action="god-quick-bar" data-id="Au" data-val="10kg">+1&times; 10kg Au</button>
+                <button type="button" class="btn btn-cyan btn-sm" data-action="god-quick-bar" data-id="Ag" data-val="10kg">+1&times; 10kg Ag</button>
+                <button type="button" class="btn btn-sm" data-action="god-quick-bar" data-id="Pt" data-val="10kg">+1&times; 10kg Pt</button>
+                <button type="button" class="btn btn-emerald btn-sm" data-action="god-spawn-full-bar-set">+1&times; Full Bar Set (All 7 Sizes)</button>
+              </div>
+            </div>
+
+            <!-- 3. SPOT MARKET MANIPULATOR -->
+            <div class="god-block">
+              <div class="god-block-title">3. Bullion Spot Market Manipulator</div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-emerald btn-sm" data-action="god-spot-moon">Record High Moonshot</button>
+                <button type="button" class="btn btn-amber btn-sm" data-action="god-spot-crash">Record Low Crash</button>
+                <button type="button" class="btn btn-cyan btn-sm" data-action="god-spot-wild">Wild Volatility Swing</button>
+              </div>
+              <div class="form-grid form-grid-2">
+                <label class="field-label">
+                  Gold (Au $/oz)
+                  <input type="number" step="0.01" min="0.01" value="${gameState.spot.Au}" data-action="god-input-spot" data-id="Au" />
+                </label>
+                <label class="field-label">
+                  Silver (Ag $/oz)
+                  <input type="number" step="0.01" min="0.01" value="${gameState.spot.Ag}" data-action="god-input-spot" data-id="Ag" />
+                </label>
+                <label class="field-label">
+                  Platinum (Pt $/oz)
+                  <input type="number" step="0.01" min="0.01" value="${gameState.spot.Pt}" data-action="god-input-spot" data-id="Pt" />
+                </label>
+                <label class="field-label">
+                  Copper (Cu $/oz)
+                  <input type="number" step="0.01" min="0.01" value="${gameState.spot.Cu}" data-action="god-input-spot" data-id="Cu" />
+                </label>
+              </div>
+            </div>
+
+            <!-- 4. FORENSICS & BENCH OVERRIDES -->
+            <div class="god-block">
+              <div class="god-block-title">4. Forensics &amp; Bench Overrides</div>
               <div class="btn-row">
                 <button type="button" class="btn ${gameState.godXray ? 'btn-purple' : ''}" data-action="god-toggle-xray">
                   X-Ray Vision: ${gameState.godXray ? 'ENABLED' : 'OFF'}
                 </button>
                 <button type="button" class="btn ${gameState.godSteadyHands ? 'btn-purple' : ''}" data-action="god-toggle-steady">
-                  Steady Hands (0% Slip): ${gameState.godSteadyHands ? 'ENABLED' : 'OFF'}
+                  Steady Hands: ${gameState.godSteadyHands ? 'ENABLED' : 'OFF'}
                 </button>
                 <button type="button" class="btn ${gameState.godFreeMode ? 'btn-purple' : ''}" data-action="god-toggle-free">
-                  Zero-Cost Acquisitions: ${gameState.godFreeMode ? 'ENABLED' : 'OFF'}
+                  Free Purchases: ${gameState.godFreeMode ? 'ENABLED' : 'OFF'}
                 </button>
               </div>
               <div class="btn-row">
-                <button type="button" class="btn btn-amber btn-sm" data-action="god-sweep-bargains">
-                  Buy All 4 Bargain Sleepers Now
-                </button>
-                <button type="button" class="btn btn-cyan btn-sm" data-action="god-rotate-bargains">
-                  Force Rotate 4 Bargains
-                </button>
+                <button type="button" class="btn btn-cyan btn-sm" data-action="god-clean-selected">Instant Clean &amp; Attribute Selected</button>
+                <button type="button" class="btn btn-emerald btn-sm" data-action="god-clean-all-tray">Clean &amp; Attribute Entire Tray</button>
+                <button type="button" class="btn btn-purple btn-sm" data-action="god-slab-queue">Instant Slab TPG Queue</button>
               </div>
             </div>
 
+            <!-- 5. CUSTOM 200-COIN & HOARD SPAWNER -->
             <div class="god-block">
-              <div class="god-block-title">2. Bullion Spot Price Manipulator (Record Lows &harr; Record Highs)</div>
-              <div class="form-grid form-grid-2">
-                <label class="field-label">
-                  Target Metal (Live: ${formatMoney(curMetalSpot)})
-                  <select data-action="god-set-spot-metal">
-                    <option value="Au" ${curMetal === 'Au' ? 'selected' : ''}>Gold (Au) — $${gameState.spot.Au}/oz</option>
-                    <option value="Ag" ${curMetal === 'Ag' ? 'selected' : ''}>Silver (Ag) — $${gameState.spot.Ag}/oz</option>
-                    <option value="Pt" ${curMetal === 'Pt' ? 'selected' : ''}>Platinum (Pt) — $${gameState.spot.Pt}/oz</option>
-                    <option value="Cu" ${curMetal === 'Cu' ? 'selected' : ''}>Copper (Cu) — $${gameState.spot.Cu}/lb</option>
-                  </select>
-                </label>
-                <label class="field-label">
-                  Custom Spot Price ($)
-                  <input type="number" step="0.01" min="0.1" value="${gameState.godSpotCustom}" data-action="god-set-spot-custom" />
-                </label>
-              </div>
-              <div class="btn-row">
-                <button type="button" class="btn btn-purple btn-sm" data-action="god-apply-custom-spot">Set ${curMetal} Spot</button>
-                <button type="button" class="btn btn-emerald btn-sm" data-action="god-record-high">Record High (${curMetal})</button>
-                <button type="button" class="btn btn-amber btn-sm" data-action="god-record-low">Record Low (${curMetal})</button>
-              </div>
-              <div class="btn-row">
-                <button type="button" class="btn btn-emerald btn-sm" data-action="god-spot-up">All Metals +50%</button>
-                <button type="button" class="btn btn-amber btn-sm" data-action="god-spot-down">All Metals -40%</button>
-                <button type="button" class="btn btn-cyan btn-sm" data-action="god-grant-bullion">+10 oz Au &amp; +500 oz Ag</button>
-              </div>
-            </div>
-
-            <div class="god-block">
-              <div class="god-block-title">3. Bench &amp; TPG Instant Overrides</div>
-              <div class="btn-row">
-                <button type="button" class="btn btn-cyan" data-action="god-clean-selected">Instant Clean &amp; Attribute Selected</button>
-                <button type="button" class="btn btn-emerald" data-action="god-clean-all-tray">Clean &amp; Attribute Entire Tray</button>
-                <button type="button" class="btn btn-purple" data-action="god-slab-queue">Instant Slab TPG Queue</button>
-              </div>
-            </div>
-
-            <div class="god-block">
-              <div class="god-block-title">4. Custom Coin &amp; Parcel Spawner</div>
+              <div class="god-block-title">5. Custom 200-Coin &amp; 18-Error Spawner</div>
               <div class="form-grid">
                 <label class="field-label">
-                  Catalog Coin (100 Types)
+                  Catalog Coin (200 Types)
                   <select data-action="god-set-template">
                     ${CATALOG.map((c) => `
                       <option value="${c.templateId}" ${gameState.godSpawnTemplate === c.templateId ? 'selected' : ''}>
@@ -2359,10 +2540,12 @@
                 </label>
                 <div class="form-grid form-grid-2">
                   <label class="field-label">
-                    Mint Error
+                    Mint Error (18 Varieties)
                     <select data-action="god-set-error">
-                      ${MINT_ERRORS.map((err) => `
-                        <option value="${escapeHtml(err)}" ${gameState.godSpawnError === err ? 'selected' : ''}>${escapeHtml(err)}</option>
+                      ${MINT_ERROR_DEFS.map((err) => `
+                        <option value="${escapeHtml(err.name)}" ${gameState.godSpawnError === err.name ? 'selected' : ''}>
+                          ${escapeHtml(err.name)} (${err.mult}x)
+                        </option>
                       `).join('')}
                     </select>
                   </label>
@@ -2388,14 +2571,16 @@
               </div>
             </div>
 
+            <!-- 6. TREASURY & AUCTION CONTROLS -->
             <div class="god-block">
-              <div class="god-block-title">5. Treasury &amp; Auction Controls</div>
+              <div class="god-block-title">6. Treasury &amp; Auction Controls</div>
               <div class="btn-row">
-                <button type="button" class="btn btn-emerald btn-sm" data-action="god-cash" data-val="5000">+$5,000</button>
-                <button type="button" class="btn btn-emerald btn-sm" data-action="god-cash" data-val="100000">+$100k</button>
-                <button type="button" class="btn btn-emerald btn-sm" data-action="god-cash" data-val="2500000">+$2.50M</button>
-                <button type="button" class="btn btn-cyan btn-sm" data-action="god-buyout-all">Buyout All Consignments</button>
-                <button type="button" class="btn btn-purple btn-sm" data-action="god-unlock-codex">Unlock All 100 Codex</button>
+                <button type="button" class="btn btn-emerald btn-sm" data-action="god-cash" data-val="10000">+$10k</button>
+                <button type="button" class="btn btn-emerald btn-sm" data-action="god-cash" data-val="250000">+$250k</button>
+                <button type="button" class="btn btn-emerald btn-sm" data-action="god-cash" data-val="10000000">+$10.00M</button>
+                <button type="button" class="btn btn-emerald btn-sm" data-action="god-cash" data-val="1000000000">+$1.00B</button>
+                <button type="button" class="btn btn-purple btn-sm" data-action="god-super-whale-buyout">Trigger Super Whale Buyout (1,500%–3,333%)</button>
+                <button type="button" class="btn btn-cyan btn-sm" data-action="god-unlock-codex">Unlock All 200 Codex</button>
               </div>
             </div>
           </div>
@@ -2403,30 +2588,39 @@
       }
 
       function renderApp() {
-        renderHeaderAndTicker();
-        renderBottomNav();
-        renderGodDrawer();
+        try {
+          renderHeaderAndTicker();
+          renderBottomNav();
+          renderGodDrawer();
 
-        const viewport = document.getElementById('main-viewport');
-        const scrollTop = viewport.scrollTop;
+          const viewport = document.getElementById('main-viewport');
+          const scrollTop = viewport.scrollTop;
 
-        if (gameState.activeTab === 'source') {
-          viewport.innerHTML = renderSourceTab();
-        } else if (gameState.activeTab === 'bench') {
-          viewport.innerHTML = renderBenchTab();
-        } else if (gameState.activeTab === 'auction') {
-          viewport.innerHTML = renderAuctionTab();
-        } else if (gameState.activeTab === 'codex') {
-          viewport.innerHTML = renderCodexTab();
-        } else {
-          viewport.innerHTML = renderManualTab();
+          if (gameState.activeTab === 'source') {
+            viewport.innerHTML = renderSourceTab();
+          } else if (gameState.activeTab === 'bench') {
+            viewport.innerHTML = renderBenchTab();
+          } else if (gameState.activeTab === 'auction') {
+            viewport.innerHTML = renderAuctionTab();
+          } else if (gameState.activeTab === 'codex') {
+            viewport.innerHTML = renderCodexTab();
+          } else {
+            viewport.innerHTML = renderManualTab();
+          }
+
+          viewport.scrollTop = scrollTop;
+        } catch (err) {
+          // Emergency self-healing recovery if state ever becomes corrupted
+          gameState = createDefaultState();
+          saveState();
+          renderHeaderAndTicker();
+          renderBottomNav();
+          document.getElementById('main-viewport').innerHTML = renderSourceTab();
         }
-
-        viewport.scrollTop = scrollTop;
       }
 
       /* =========================================================================
-         9. UNIFIED EVENT DELEGATION (ZERO INLINE HANDLERS)
+         11. UNIFIED EVENT DELEGATION (CLICK, CHANGE, INPUT)
          ========================================================================= */
       document.addEventListener('click', (e) => {
         const target = e.target.closest('[data-action]');
@@ -2470,80 +2664,58 @@
             break;
           }
 
-          case 'buy-clearance': {
-            const idx = gameState.clearance.findIndex((l) => l.id === id);
-            if (idx === -1) break;
-            const lot = gameState.clearance[idx];
-            const cost = gameState.godFreeMode ? 0 : lot.askPrice;
-            if (gameState.cash < cost) {
-              setStatus('Insufficient Treasury funds for bargain lot.', 'warn');
-              break;
-            }
-            gameState.cash = Number((gameState.cash - cost).toFixed(2));
-            gameState.tray.unshift(lot.coin);
-            gameState.selectedCoinId = lot.coin.id;
-            gameState.clearance.splice(idx, 1);
-            setStatus(`Snagged bargain lot "${lot.aliasTitle}" (${lot.labelTag}) for ${formatMoney(cost)} — sent to Bench!`, 'good');
-            break;
-          }
-
-          case 'refresh-bargain':
-            refreshBargainBin(gameState);
-            setStatus('Bargain Sleeper Bin rotated with 4 fresh mislabeled/encrusted coins.', 'info');
-            break;
-
-          case 'buy-bullion-lot': {
-            const idx = gameState.bullionMarketLots.findIndex((l) => l.id === id);
-            if (idx === -1) break;
-            const lot = gameState.bullionMarketLots[idx];
-            const cost = gameState.godFreeMode ? 0 : lot.price;
-            if (gameState.cash < cost) {
-              setStatus('Insufficient Treasury funds for bullion lot.', 'warn');
-              break;
-            }
-            gameState.cash = Number((gameState.cash - cost).toFixed(2));
-            gameState.bullionHoldings[lot.metal] = Number(((gameState.bullionHoldings[lot.metal] || 0) + lot.qty).toFixed(2));
-            gameState.bullionMarketLots.splice(idx, 1);
-            setStatus(`Purchased ${lot.label} (+${lot.qty} ${lot.unit} ${lot.metal}) for ${formatMoney(cost)}.`, 'good');
-            break;
-          }
-
-          case 'sell-bullion-one': {
-            const sym = id;
-            const cur = gameState.bullionHoldings[sym] || 0;
-            if (cur <= 0) break;
-            const sellQty = Math.min(1, cur);
-            const payout = Number((sellQty * gameState.spot[sym]).toFixed(2));
-            gameState.bullionHoldings[sym] = Number((cur - sellQty).toFixed(2));
-            gameState.cash = Number((gameState.cash + payout).toFixed(2));
-            setStatus(`Sold ${sellQty} ${sym === 'Cu' ? 'lb' : 'oz'} of ${sym} at spot for ${formatMoney(payout)}.`, 'good');
-            break;
-          }
-
-          case 'sell-bullion-all': {
-            const sym = id;
-            const cur = gameState.bullionHoldings[sym] || 0;
-            if (cur <= 0) break;
-            const payout = Number((cur * gameState.spot[sym]).toFixed(2));
-            gameState.bullionHoldings[sym] = 0;
-            gameState.cash = Number((gameState.cash + payout).toFixed(2));
-            setStatus(`Liquidated entire ${cur} ${sym === 'Cu' ? 'lb' : 'oz'} ${sym} reserve for ${formatMoney(payout)}.`, 'good');
-            break;
-          }
-
-          case 'refresh-bullion-lots':
-            refreshBullionMarketLots(gameState);
-            setStatus('Commodity Bullion Exchange lots refreshed at current spot quotes.', 'info');
-            break;
-
           case 'refresh-source': {
-            if (gameState.cash < 75) {
+            const cost = gameState.godFreeMode ? 0 : 75;
+            if (gameState.cash < cost) {
               setStatus('Need $75.00 to scout new detectorist hoards.', 'warn');
               break;
             }
-            gameState.cash = Number((gameState.cash - 75).toFixed(2));
-            refreshSourceMarket(gameState);
+            gameState.cash = Number((gameState.cash - cost).toFixed(2));
+            refreshSourceHoards(gameState);
             setStatus('Scouted fresh uncleaned hoards across regional estates.', 'info');
+            break;
+          }
+
+          case 'buy-spot-bar': {
+            const sizeDef = BAR_SIZE_BY_KEY[val];
+            if (!sizeDef) break;
+            const ask = gameState.godFreeMode ? 0 : Number((sizeDef.oz * gameState.spot[id] * 1.02).toFixed(2));
+            if (gameState.cash < ask) {
+              setStatus(`Insufficient Treasury funds for ${sizeDef.label} ${id} bar.`, 'warn');
+              break;
+            }
+            gameState.cash = Number((gameState.cash - ask).toFixed(2));
+            const bar = createBullionBar(id, val, null);
+            gameState.bars.unshift(bar);
+            gameState.stats.barsTraded += 1;
+            setStatus(`Purchased ${bar.sizeLabel} ${bar.metal} bar (${bar.hallmark}) for ${formatMoney(ask)}.`, 'good');
+            break;
+          }
+
+          case 'sell-bar': {
+            const bIdx = gameState.bars.findIndex((b) => b.id === id);
+            if (bIdx === -1) break;
+            const bar = gameState.bars[bIdx];
+            const payout = calculateBarValue(bar, gameState.spot);
+            gameState.cash = Number((gameState.cash + payout).toFixed(2));
+            gameState.bars.splice(bIdx, 1);
+            gameState.stats.barsTraded += 1;
+            setStatus(`Sold ${bar.sizeLabel} ${bar.metal} bar (${bar.hallmark}) at spot for ${formatMoney(payout)}.`, 'good');
+            break;
+          }
+
+          case 'sell-all-bars': {
+            if (gameState.bars.length === 0) break;
+            let payout = 0;
+            const count = gameState.bars.length;
+            gameState.bars.forEach((b) => {
+              payout += calculateBarValue(b, gameState.spot);
+            });
+            payout = Number(payout.toFixed(2));
+            gameState.cash = Number((gameState.cash + payout).toFixed(2));
+            gameState.bars = [];
+            gameState.stats.barsTraded += count;
+            setStatus(`Liquidated all ${count} bullion bar(s) at live spot for ${formatMoney(payout)}.`, 'good');
             break;
           }
 
@@ -2645,10 +2817,10 @@
             c.weighed = true;
             const diffPct = Math.abs((c.actualWeight - c.stdWeight) / c.stdWeight);
             setStatus(
-              diffPct > 0.06
-                ? `Scale Alert: ${c.actualWeight}g deviates sharply from ${c.stdWeight}g standard!`
+              diffPct > 0.05
+                ? `Scale Alert: ${c.actualWeight}g / ${c.actualDiam}mm deviates from ${c.stdWeight}g standard (check error vs. fake!).`
                 : `Gravimetric check normal: ${c.actualWeight}g / ${c.actualDiam}mm.`,
-              diffPct > 0.06 ? 'warn' : 'info'
+              diffPct > 0.05 ? 'warn' : 'info'
             );
             break;
           }
@@ -2659,7 +2831,9 @@
             c.xrfScanned = true;
             if (c.isCounterfeit) {
               gameState.stats.fakesCaught += 1;
-              setStatus(`XRF Alert: Depleted alloy (${(c.measuredPurity * 100).toFixed(1)}% ${c.metal}) — Counterfeit detected!`, 'warn');
+              setStatus(`XRF Alert: Depleted base-metal alloy (${(c.measuredPurity * 100).toFixed(1)}% ${c.metal}) — Counterfeit detected!`, 'warn');
+            } else if (c.mintError === 'Wrong Planchet Strike (Off-Metal)') {
+              setStatus(`XRF Anomaly: Struck on ${c.metal} (${(c.measuredPurity * 100).toFixed(2)}%) instead of standard catalog planchet — inspect with Loupe!`, 'god');
             } else {
               setStatus(`XRF Spectrometer verified authentic ${c.metal} alloy (${(c.measuredPurity * 100).toFixed(2)}%).`, 'good');
             }
@@ -2674,7 +2848,7 @@
             const isNew = registerCodexDiscovery(c);
             setStatus(
               isNew
-                ? `Attributed ${c.name} (${getSheldonLabel(c.grade)}) — NEW TYPE LOGGED IN CODEX!`
+                ? `Attributed ${c.name} (${getSheldonLabel(c.grade)}, ${c.mintError}) — NEW TYPE LOGGED IN CODEX!`
                 : `Attributed ${c.name} (${getSheldonLabel(c.grade)}, ${c.mintError}).`,
               'good'
             );
@@ -2697,7 +2871,7 @@
             } else if (c.crustLevel > 25) {
               setStatus(`Scale & XRF complete. Reduce crust to <=25% (currently ${c.crustLevel}%) for Loupe Attribution.`, 'info');
             } else {
-              setStatus(`Full Lab Suite complete: ${c.name} verified & attributed.`, 'good');
+              setStatus(`Full Lab Suite complete: ${c.name} (${c.mintError}) verified & attributed.`, 'good');
             }
             break;
           }
@@ -2727,53 +2901,76 @@
           }
 
           /* --- AUCTION ACTIONS --- */
+          case 'rotate-bargains':
+            resolveBargainTimerRotation();
+            setStatus('Rotated 4 fresh lots onto the 20s Bargain Sleeper & Sniper Floor.', 'info');
+            break;
+
+          case 'buy-bargain-lot': {
+            const idx = gameState.bargainLots.findIndex((l) => l.id === id);
+            if (idx === -1) break;
+            const lot = gameState.bargainLots[idx];
+            const cost = gameState.godFreeMode ? 0 : lot.askPrice;
+            if (gameState.cash < cost) {
+              setStatus('Insufficient Treasury funds for sleeper lot.', 'warn');
+              break;
+            }
+            gameState.cash = Number((gameState.cash - cost).toFixed(2));
+            gameState.tray.unshift(lot.coin);
+            gameState.selectedCoinId = lot.coin.id;
+            gameState.bargainLots.splice(idx, 1);
+            setStatus(`Purchased "${lot.aliasTitle}" (${lot.labelTag}) for ${formatMoney(cost)} — added to Bench!`, 'good');
+            break;
+          }
+
+          case 'sniper-bid': {
+            const lot = gameState.bargainLots.find((a) => a.id === id);
+            if (!lot || lot.highBidder === 'YOU') break;
+            const nextBid = gameState.godFreeMode
+              ? 0
+              : Number((lot.currentBid + Math.max(10, Math.round(lot.currentBid * 0.08))).toFixed(2));
+            if (gameState.cash < nextBid) {
+              setStatus('Insufficient Treasury funds to escrow Sniper bid.', 'warn');
+              break;
+            }
+            gameState.cash = Number((gameState.cash - nextBid).toFixed(2));
+            lot.currentBid = nextBid;
+            lot.playerBid = nextBid;
+            lot.highBidder = 'YOU';
+            setStatus(`Escrowed ${formatMoney(nextBid)} on "${lot.aliasTitle}" (${gameState.bargainTimer}s left).`, 'good');
+            break;
+          }
+
           case 'list-consign': {
             const cIdx = gameState.tray.findIndex((c) => c.id === id);
             if (cIdx === -1) break;
             const coin = gameState.tray[cIdx];
-            const pct = Number(val) || 100;
+            const pct = Number(val) || 85;
             const book = calculateBookValue(coin, gameState.spot);
             const askPrice = Number((book * (pct / 100)).toFixed(2));
             gameState.tray.splice(cIdx, 1);
-            gameState.consignments.push({
+            gameState.auctionWall.push({
               id: makeId('CNS'),
-              coin,
-              askPrice,
+              coin: coin,
+              askPrice: askPrice,
+              currentBid: askPrice,
               reservePct: pct,
-              timerLeft: 20
+              currentPct: pct,
+              timerLeft: 20,
+              tierLabel: 'Open Collector Floor',
+              highBidder: 'Floor Reserve'
             });
             setStatus(`Listed ${coin.name} on 20s Consignment Wall at ${formatMoney(askPrice)} (${pct}% reserve).`, 'good');
             break;
           }
 
           case 'pull-consign': {
-            const lIdx = gameState.consignments.findIndex((l) => l.id === id);
+            const lIdx = gameState.auctionWall.findIndex((l) => l.id === id);
             if (lIdx === -1) break;
-            const lot = gameState.consignments[lIdx];
-            gameState.consignments.splice(lIdx, 1);
+            const lot = gameState.auctionWall[lIdx];
+            gameState.auctionWall.splice(lIdx, 1);
             gameState.tray.unshift(lot.coin);
             setStatus(`Delisted ${lot.coin.name} and returned to Bench tray.`, 'info');
-            break;
-          }
-
-          case 'rotate-sniper':
-            resolveSniperCycle();
-            setStatus('Rotated 4-lot Bargain Sniper Floor.', 'info');
-            break;
-
-          case 'sniper-bid': {
-            const auc = gameState.sniperAuctions.find((a) => a.id === id);
-            if (!auc || auc.highBidder === 'YOU') break;
-            const nextBid = Number((auc.currentBid + Math.max(10, Math.round(auc.currentBid * 0.08))).toFixed(2));
-            if (gameState.cash < nextBid) {
-              setStatus('Insufficient Treasury funds to escrow Sniper bid.', 'warn');
-              break;
-            }
-            gameState.cash = Number((gameState.cash - nextBid).toFixed(2));
-            auc.currentBid = nextBid;
-            auc.playerBid = nextBid;
-            auc.highBidder = 'YOU';
-            setStatus(`Escrowed ${formatMoney(nextBid)} on ${auc.coin.name} (${gameState.sniperTimer}s left on clock).`, 'good');
             break;
           }
 
@@ -2792,7 +2989,7 @@
               id: makeId('PKG'),
               sentName: sentCoin.name,
               daysLeft: 1,
-              rewardCoin
+              rewardCoin: rewardCoin
             });
             setStatus(`Shipped ${sentCoin.name} via Mystery Collector Exchange. Return parcel arrives next cycle.`, 'info');
             break;
@@ -2821,10 +3018,7 @@
             if (!box) break;
             try {
               const parsed = JSON.parse(box.value);
-              if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.tray)) {
-                throw new Error('Invalid structure');
-              }
-              gameState = Object.assign(createDefaultState(), parsed);
+              gameState = sanitizeState(parsed);
               setStatus('JSON save imported successfully.', 'good');
             } catch (err) {
               setStatus('Import failed: malformed JSON save payload.', 'warn');
@@ -2839,6 +3033,63 @@
             break;
 
           /* --- GOD MODE ACTIONS --- */
+          case 'god-snatch-bargain': {
+            const idx = gameState.bargainLots.findIndex((l) => l.id === id);
+            if (idx === -1) break;
+            const lot = gameState.bargainLots[idx];
+            const cost = gameState.godFreeMode ? 0 : lot.askPrice;
+            if (gameState.cash < cost) {
+              setStatus('GOD MODE: Insufficient Treasury funds (enable Free Purchases or inject cash).', 'warn');
+              break;
+            }
+            gameState.cash = Number((gameState.cash - cost).toFixed(2));
+            gameState.tray.unshift(lot.coin);
+            gameState.selectedCoinId = lot.coin.id;
+            gameState.bargainLots.splice(idx, 1);
+            setStatus(`GOD MODE: Direct-snatched ${lot.coin.name} (${getSheldonLabel(lot.coin.grade)}) into Bench!`, 'god');
+            break;
+          }
+
+          case 'god-spawn-bar': {
+            const hm = gameState.godBarHallmark === 'RANDOM' ? null : gameState.godBarHallmark;
+            const bar = createBullionBar(gameState.godBarMetal, gameState.godBarSize, hm);
+            gameState.bars.unshift(bar);
+            setStatus(`GOD MODE: Minted ${bar.sizeLabel} ${bar.metal} bar (${bar.hallmark}) into Vault!`, 'god');
+            break;
+          }
+
+          case 'god-quick-bar': {
+            const bar = createBullionBar(id, val, 'Engelhard Vintage Poured');
+            gameState.bars.unshift(bar);
+            setStatus(`GOD MODE: Minted ${bar.sizeLabel} ${bar.metal} (${bar.hallmark}) into Vault!`, 'god');
+            break;
+          }
+
+          case 'god-spawn-full-bar-set': {
+            const metal = gameState.godBarMetal || 'Au';
+            const hm = gameState.godBarHallmark === 'RANDOM' ? null : gameState.godBarHallmark;
+            BAR_SIZES.forEach((s) => {
+              gameState.bars.unshift(createBullionBar(metal, s.key, hm));
+            });
+            setStatus(`GOD MODE: Spawned complete 7-size ${metal} bar set (1 oz through 10 kg) into Vault!`, 'god');
+            break;
+          }
+
+          case 'god-spot-moon':
+            applyVolatileSpotSwing('record-high');
+            setStatus('GOD MODE: Bullion spot prices surged to ALL-TIME RECORD HIGHS!', 'god');
+            break;
+
+          case 'god-spot-crash':
+            applyVolatileSpotSwing('record-low');
+            setStatus('GOD MODE: Bullion spot prices crashed to ALL-TIME RECORD LOWS!', 'god');
+            break;
+
+          case 'god-spot-wild':
+            applyVolatileSpotSwing('daily');
+            setStatus('GOD MODE: Triggered wild daily spot market volatility swing!', 'god');
+            break;
+
           case 'god-toggle-xray':
             gameState.godXray = !gameState.godXray;
             setStatus(`GOD MODE: X-Ray Vision ${gameState.godXray ? 'ENABLED' : 'DISABLED'}.`, 'god');
@@ -2851,73 +3102,7 @@
 
           case 'god-toggle-free':
             gameState.godFreeMode = !gameState.godFreeMode;
-            setStatus(`GOD MODE: Zero-Cost Acquisitions ${gameState.godFreeMode ? 'ENABLED' : 'DISABLED'}.`, 'god');
-            break;
-
-          case 'god-sweep-bargains': {
-            if (gameState.clearance.length === 0) {
-              setStatus('GOD MODE: No bargain lots currently on table.', 'god');
-              break;
-            }
-            let totalSpent = 0;
-            const swept = gameState.clearance.length;
-            gameState.clearance.forEach((lot) => {
-              const cost = gameState.godFreeMode ? 0 : lot.askPrice;
-              if (gameState.cash >= cost) {
-                gameState.cash = Number((gameState.cash - cost).toFixed(2));
-                totalSpent += cost;
-                gameState.tray.unshift(lot.coin);
-              }
-            });
-            gameState.clearance = [];
-            setStatus(`GOD MODE: Swept ${swept} bargain sleeper lot(s) into Bench for ${formatMoney(totalSpent)}.`, 'god');
-            break;
-          }
-
-          case 'god-rotate-bargains':
-            refreshBargainBin(gameState);
-            setStatus('GOD MODE: Rotated 4 fresh bargain sleepers onto SOURCE floor.', 'god');
-            break;
-
-          case 'god-apply-custom-spot': {
-            const sym = gameState.godSpotMetal || 'Au';
-            const customVal = Math.max(0.1, Number(gameState.godSpotCustom) || gameState.spot[sym]);
-            const oldVal = gameState.spot[sym];
-            gameState.spot[sym] = Number(customVal.toFixed(2));
-            gameState.spot[sym + 'Delta'] = Number((((customVal - oldVal) / oldVal) * 100).toFixed(2));
-            refreshBullionMarketLots(gameState);
-            setStatus(`GOD MODE: Set ${sym} spot price to ${formatMoney(gameState.spot[sym])}.`, 'god');
-            break;
-          }
-
-          case 'god-record-high': {
-            const sym = gameState.godSpotMetal || 'Au';
-            const highs = { Au: 18500, Ag: 325, Pt: 6400, Cu: 28 };
-            const oldVal = gameState.spot[sym];
-            gameState.spot[sym] = highs[sym];
-            gameState.spot[sym + 'Delta'] = Number((((highs[sym] - oldVal) / oldVal) * 100).toFixed(2));
-            gameState.godSpotCustom = highs[sym];
-            refreshBullionMarketLots(gameState);
-            setStatus(`GOD MODE: ${sym} surged to ALL-TIME RECORD HIGH (${formatMoney(highs[sym])})!`, 'god');
-            break;
-          }
-
-          case 'god-record-low': {
-            const sym = gameState.godSpotMetal || 'Au';
-            const lows = { Au: 450, Ag: 4.5, Pt: 320, Cu: 0.85 };
-            const oldVal = gameState.spot[sym];
-            gameState.spot[sym] = lows[sym];
-            gameState.spot[sym + 'Delta'] = Number((((lows[sym] - oldVal) / oldVal) * 100).toFixed(2));
-            gameState.godSpotCustom = lows[sym];
-            refreshBullionMarketLots(gameState);
-            setStatus(`GOD MODE: ${sym} crashed to ALL-TIME RECORD LOW (${formatMoney(lows[sym])})!`, 'god');
-            break;
-          }
-
-          case 'god-grant-bullion':
-            gameState.bullionHoldings.Au = Number(((gameState.bullionHoldings.Au || 0) + 10).toFixed(2));
-            gameState.bullionHoldings.Ag = Number(((gameState.bullionHoldings.Ag || 0) + 500).toFixed(2));
-            setStatus('GOD MODE: Deposited +10 oz Gold & +500 oz Silver into Vault Reserve.', 'god');
+            setStatus(`GOD MODE: Free Purchases ${gameState.godFreeMode ? 'ENABLED' : 'DISABLED'}.`, 'god');
             break;
 
           case 'god-clean-selected': {
@@ -2975,7 +3160,7 @@
             const c = createCoin({
               templateId: gameState.godSpawnTemplate,
               mintError: gameState.godSpawnError,
-              grade: Number(gameState.godSpawnGrade) || 63,
+              grade: Number(gameState.godSpawnGrade) || 64,
               crustLevel: Number(gameState.godSpawnCrust) || 0,
               isCounterfeit: false,
               bronzeDisease: false
@@ -2996,63 +3181,45 @@
           }
 
           case 'god-spawn-parcel': {
-            const rewardCoin = createCoin({ grade: 64, crustLevel: 0, isCounterfeit: false });
+            const rewardCoin = createCoin({ grade: 65, crustLevel: 0, isCounterfeit: false });
             gameState.exchangeParcels.unshift({
               id: makeId('PKG'),
               sentName: 'Sovereign Grant',
               daysLeft: 0,
-              rewardCoin
+              rewardCoin: rewardCoin
             });
             setStatus('GOD MODE: Delivered +1 ready Mystery Exchange parcel to AUCTION.', 'god');
             break;
           }
 
           case 'god-cash': {
-            const add = Number(val) || 5000;
+            const add = Number(val) || 10000;
             gameState.cash = Number((gameState.cash + add).toFixed(2));
             setStatus(`GOD MODE: Injected +${formatMoney(add)} into Treasury.`, 'god');
             break;
           }
 
-          case 'god-buyout-all': {
-            if (gameState.consignments.length === 0) {
-              setStatus('GOD MODE: No active consignments on wall to buyout.', 'god');
+          case 'god-super-whale-buyout': {
+            if (gameState.auctionWall.length === 0) {
+              setStatus('GOD MODE: No active consignments on wall for Super Whale buyout.', 'god');
               break;
             }
             let total = 0;
-            let bestPct = 0;
-            const count = gameState.consignments.length;
-            gameState.consignments.forEach((lot) => {
-              const res = settleConsignmentLot(lot);
+            let peakPct = 0;
+            const count = gameState.auctionWall.length;
+            gameState.auctionWall.forEach((lot) => {
+              const res = settleConsignmentLot(lot, true);
               total += res.payout;
-              if (res.finalPct > bestPct) bestPct = res.finalPct;
+              if (res.finalPct > peakPct) peakPct = res.finalPct;
             });
-            gameState.consignments = [];
-            setStatus(`GOD MODE: Instant-hammered all ${count} consignment(s) for ${formatMoney(total)} (peak ${bestPct}% of book)!`, 'god');
+            gameState.auctionWall = [];
+            setStatus(`GOD MODE: SUPER WHALE BUYOUT across ${count} coin(s) for ${formatMoney(total)} (peak ${peakPct}% of book)!`, 'god');
             break;
           }
 
-          case 'god-spot-up':
-            ['Au', 'Ag', 'Pt', 'Cu'].forEach((sym) => {
-              gameState.spot[sym] = Number((gameState.spot[sym] * 1.50).toFixed(2));
-              gameState.spot[sym + 'Delta'] = 50.0;
-            });
-            refreshBullionMarketLots(gameState);
-            setStatus('GOD MODE: Spiked all bullion spot prices +50%!', 'god');
-            break;
-
-          case 'god-spot-down':
-            ['Au', 'Ag', 'Pt', 'Cu'].forEach((sym) => {
-              gameState.spot[sym] = Number((gameState.spot[sym] * 0.60).toFixed(2));
-              gameState.spot[sym + 'Delta'] = -40.0;
-            });
-            refreshBullionMarketLots(gameState);
-            setStatus('GOD MODE: Crashed all bullion spot prices -40%!', 'god');
-            break;
-
           case 'god-unlock-codex':
             gameState.discoveredIds = CATALOG.map((c) => c.templateId);
-            setStatus('GOD MODE: All 100 Codex types & 6 Registry Set bonuses unlocked!', 'god');
+            setStatus('GOD MODE: All 200 Codex types & 10 Registry Set bonuses unlocked!', 'god');
             break;
 
           default:
@@ -3063,96 +3230,116 @@
         renderApp();
       });
 
-      document.addEventListener('change', (e) => {
-        const target = e.target.closest('[data-action]');
-        if (!target) return;
+      function handleControlMutation(target) {
         const action = target.getAttribute('data-action');
+        const id = target.getAttribute('data-id');
+
         if (action === 'god-set-template') {
           gameState.godSpawnTemplate = target.value;
         } else if (action === 'god-set-error') {
           gameState.godSpawnError = target.value;
         } else if (action === 'god-set-grade') {
-          gameState.godSpawnGrade = Math.max(8, Math.min(70, Number(target.value) || 63));
+          gameState.godSpawnGrade = Math.max(8, Math.min(70, Number(target.value) || 64));
         } else if (action === 'god-set-crust') {
           gameState.godSpawnCrust = Math.max(0, Math.min(100, Number(target.value) || 0));
-        } else if (action === 'god-set-spot-metal') {
-          gameState.godSpotMetal = target.value;
-          gameState.godSpotCustom = gameState.spot[target.value];
-          renderGodDrawer();
-        } else if (action === 'god-set-spot-custom') {
-          gameState.godSpotCustom = Math.max(0.1, Number(target.value) || 1);
+        } else if (action === 'god-set-bar-metal') {
+          gameState.godBarMetal = target.value;
+        } else if (action === 'god-set-bar-size') {
+          gameState.godBarSize = target.value;
+        } else if (action === 'god-set-bar-hallmark') {
+          gameState.godBarHallmark = target.value;
+        } else if (action === 'god-input-spot') {
+          const sym = id;
+          const num = Number(target.value);
+          if (['Au', 'Ag', 'Pt', 'Cu'].includes(sym) && num > 0) {
+            const oldVal = gameState.spot[sym];
+            gameState.spot[sym] = Number(num.toFixed(2));
+            gameState.spot[sym + 'Delta'] = Number((((num - oldVal) / Math.max(0.01, oldVal)) * 100).toFixed(2));
+            renderHeaderAndTicker();
+          }
         }
         saveState();
+      }
+
+      document.addEventListener('change', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        handleControlMutation(target);
       });
 
-      // 1-Second Live Heartbeat:
-      // 1) 20-Second Auto-Rotation for the 4-Coin Bargain Sleeper Bin
-      // 2) 20-Second Revolving 4-Lot Bargain Sniper Floor
-      // 3) 20-Second Personal Consignment Wall Auctions (85% up to 3,333% Super Whale sales)
+      document.addEventListener('input', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        if (target.getAttribute('data-action') === 'god-input-spot') {
+          handleControlMutation(target);
+        }
+      });
+
+      /* =========================================================================
+         12. 1-SECOND LIVE HEARTBEAT (20s BARGAIN FLOOR + 20s CONSIGNMENT WALL)
+         ========================================================================= */
       setInterval(() => {
         let needsFullRender = false;
 
-        // 1. Bargain Sleeper Bin 20s Rotation
+        // 1. 20-Second Revolving 4-Lot Bargain Sleeper & Sniper Floor
         if (typeof gameState.bargainTimer !== 'number') gameState.bargainTimer = 20;
         gameState.bargainTimer -= 1;
         if (gameState.bargainTimer <= 0) {
-          refreshBargainBin(gameState);
-          if (gameState.activeTab === 'source') needsFullRender = true;
+          resolveBargainTimerRotation();
+          if (gameState.activeTab === 'auction' || gameState.godOpen) needsFullRender = true;
         } else {
+          // Occasional AI counter-bid on sniper lots during the 20s window
+          if (gameState.bargainTimer % 5 === 0) {
+            gameState.bargainLots.forEach((lot) => {
+              if (lot.kind === 'sniper' && lot.highBidder === 'YOU' && lot.currentBid < lot.maxAiCap && Math.random() < 0.40) {
+                const bump = Math.max(10, Math.round(lot.currentBid * 0.08));
+                lot.currentBid = Number((lot.currentBid + bump).toFixed(2));
+                lot.highBidder = AI_DEALERS[Math.floor(Math.random() * AI_DEALERS.length)];
+                if (lot.playerBid > 0) {
+                  gameState.cash = Number((gameState.cash + lot.playerBid).toFixed(2));
+                  lot.playerBid = 0;
+                }
+                setStatus(`Outbid on "${lot.aliasTitle}"! Escrow refunded (${gameState.bargainTimer}s left).`, 'warn');
+                needsFullRender = true;
+              }
+            });
+          }
           const cdEl = document.getElementById('bargain-countdown');
           if (cdEl) cdEl.textContent = gameState.bargainTimer + 's';
         }
 
-        // 2. Bargain Sniper Floor 20s Revolving 4-Lot Timer
-        if (typeof gameState.sniperTimer !== 'number') gameState.sniperTimer = 20;
-        gameState.sniperTimer -= 1;
-        if (gameState.sniperTimer <= 0) {
-          resolveSniperCycle();
-          needsFullRender = true;
-        } else {
-          if (gameState.sniperTimer % 5 === 0 && gameState.sniperAuctions.length > 0) {
-            const AI_DEALERS = ['Aurelia Numismatics', 'Vatican Vaults', 'Heritage Desk #4', 'Geneva Bullion AG', 'Potosi Syndicate'];
-            const idx = Math.floor(Math.random() * gameState.sniperAuctions.length);
-            const auc = gameState.sniperAuctions[idx];
-            if (auc.highBidder === 'YOU' && auc.currentBid < auc.maxAiCap && Math.random() < 0.45) {
-              const bump = Math.max(10, Math.round(auc.currentBid * 0.08));
-              auc.currentBid = Number((auc.currentBid + bump).toFixed(2));
-              auc.highBidder = AI_DEALERS[Math.floor(Math.random() * AI_DEALERS.length)];
-              if (auc.playerBid > 0) {
-                gameState.cash = Number((gameState.cash + auc.playerBid).toFixed(2));
-                auc.playerBid = 0;
-              }
-              setStatus(`Outbid on ${auc.coin.name}! Escrow refunded (${gameState.sniperTimer}s left).`, 'warn');
-              needsFullRender = true;
-            }
-          }
-          const snpEl = document.getElementById('sniper-countdown');
-          if (snpEl) snpEl.textContent = gameState.sniperTimer + 's';
-        }
-
-        // 3. Personal Consignment Wall 20s Timers
-        if (gameState.consignments.length > 0) {
+        // 2. 20-Second Personal Consignment Wall Live Bidding (up to 3,333% Super Whales)
+        if (gameState.auctionWall.length > 0) {
           const stillActive = [];
-          const settledResults = [];
-          gameState.consignments.forEach((lot) => {
+          const settled = [];
+          gameState.auctionWall.forEach((lot) => {
             if (typeof lot.timerLeft !== 'number') lot.timerLeft = 20;
             lot.timerLeft -= 1;
             if (lot.timerLeft <= 0) {
-              settledResults.push(settleConsignmentLot(lot));
+              settled.push(settleConsignmentLot(lot, false));
             } else {
+              tickConsignmentLotSecond(lot);
               stillActive.push(lot);
-              const el = document.querySelector(`[data-consign-timer="${lot.id}"]`);
-              if (el) el.textContent = lot.timerLeft + 's';
+              const tEl = document.querySelector(`[data-consign-timer="${lot.id}"]`);
+              const pEl = document.querySelector(`[data-consign-pct="${lot.id}"]`);
+              const bEl = document.querySelector(`[data-consign-bid="${lot.id}"]`);
+              const tierEl = document.querySelector(`[data-consign-tier="${lot.id}"]`);
+              const leadEl = document.querySelector(`[data-consign-leader="${lot.id}"]`);
+              if (tEl) tEl.textContent = lot.timerLeft + 's';
+              if (pEl) pEl.textContent = (lot.currentPct || lot.reservePct) + '% OF BOOK';
+              if (bEl) bEl.textContent = formatMoney(lot.currentBid || lot.askPrice);
+              if (tierEl) tierEl.textContent = lot.tierLabel || 'Active Floor';
+              if (leadEl) leadEl.textContent = lot.highBidder || 'Collector';
             }
           });
 
-          if (settledResults.length > 0) {
-            gameState.consignments = stillActive;
-            const best = settledResults.reduce((a, b) => (b.finalPct > a.finalPct ? b : a), settledResults[0]);
-            const sumCash = settledResults.reduce((acc, r) => acc + r.payout, 0);
-            const isRecord = best.finalPct >= 500;
+          if (settled.length > 0) {
+            gameState.auctionWall = stillActive;
+            const best = settled.reduce((a, b) => (b.finalPct > a.finalPct ? b : a), settled[0]);
+            const sumCash = settled.reduce((acc, r) => acc + r.payout, 0);
+            const isRecord = best.finalPct >= 850;
             setStatus(
-              `${best.tier}! Sold ${settledResults.length} lot(s) for ${formatMoney(sumCash)} (${best.coinName} hit ${best.finalPct}% of book via ${best.whaleName})!`,
+              `${best.tier}! Sold ${settled.length} coin(s) for ${formatMoney(sumCash)} (${best.coinName} hit ${best.finalPct}% of book via ${best.buyer})!`,
               isRecord ? 'god' : 'good'
             );
             needsFullRender = true;
@@ -3164,11 +3351,18 @@
           renderApp();
         } else {
           renderHeaderAndTicker();
+          renderBottomNav();
         }
       }, 1000);
 
-      // Boot Application
-      renderApp();
+      // Safe Initial Boot
+      try {
+        renderApp();
+      } catch (bootErr) {
+        gameState = createDefaultState();
+        saveState();
+        renderApp();
+      }
     })();
   </script>
 </body>
